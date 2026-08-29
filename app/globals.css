@@ -156,9 +156,10 @@ a { color: inherit; text-decoration: none; }
 .review-loading { color: #8c959f !important; }
 .reviewing-label { display: inline-flex; align-items: center; gap: 7px; color: #57606a !important; font-weight: 650; }
 .reviewing-label i { width: 12px; height: 12px; border: 2px solid #d0d7de; border-top-color: var(--green); border-radius: 50%; animation: review-spin .7s linear infinite; }
-.review-result { min-width: 82px; padding: 7px 10px; border: 1px solid; border-radius: 999px; text-align: center; font-size: 11px; font-weight: 700; }
+.review-result { min-width: 82px; padding: 7px 10px; border: 1px solid; border-radius: 999px; text-align: center; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .review-result.clean { border-color: #b6d7c2; background: #f1faf4; color: #1a7f37; }
-.review-result.has-findings { border-color: #e8c48d; background: #fff8e8; color: #9a6700; }
+.review-result.approved { border-color: #b9d2ef; background: #f0f7ff; color: #0969da; }
+.review-result.pending { border-color: #e8c48d; background: #fff8e8; color: #9a6700; }
 .review-result:hover { filter: brightness(.98); }
 .pull-empty { margin: 0; padding: 36px 18px; color: #656d76; text-align: center; font-size: 12px; }
 @keyframes review-spin { to { transform: rotate(360deg); } }

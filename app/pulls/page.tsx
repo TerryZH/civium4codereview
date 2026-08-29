@@ -7,12 +7,17 @@ import {
   reviewNeedsAction,
   reviewStateFrom,
   reviewStateOrLoading,
+  reviewSummary,
   type ReviewState,
 } from '@/lib/review-state';
 import { fixturePulls } from './data';
 
 const initialStates = Object.fromEntries(
-  fixturePulls.map((pull) => [pull.number, { status: 'loading', findingCount: 0 }]),
+  fixturePulls.map((pull) => [pull.number, {
+    status: 'loading',
+    pendingFindingCount: 0,
+    approvedFindingCount: 0,
+  }]),
 ) as Record<number, ReviewState>;
 const exampleAuthor = fixturePulls[1].author;
 
@@ -36,8 +41,12 @@ function modelContext() {
 async function loadReviewState(pullNumber: number): Promise<ReviewState> {
   try {
     const response = await fetch('/api/pulls/pr_' + pullNumber + '/findings', { cache: 'no-store' });
-    if (response.status === 404) return { status: 'idle', findingCount: 0 };
-    if (!response.ok) return { status: 'failed', findingCount: 0 };
+    if (response.status === 404) {
+      return { status: 'idle', pendingFindingCount: 0, approvedFindingCount: 0 };
+    }
+    if (!response.ok) {
+      return { status: 'failed', pendingFindingCount: 0, approvedFindingCount: 0 };
+    }
 
     const review = await response.json() as {
       review_status: string;
@@ -45,10 +54,11 @@ async function loadReviewState(pullNumber: number): Promise<ReviewState> {
     };
     return reviewStateFrom(
       review.review_status,
-      review.findings.filter((finding) => finding.status === 'pending').length,
+      review.findings.filter((finding) => finding.status === 'pending' || finding.status === 'publishing').length,
+      review.findings.filter((finding) => finding.status === 'published').length,
     );
   } catch {
-    return { status: 'failed', findingCount: 0 };
+    return { status: 'failed', pendingFindingCount: 0, approvedFindingCount: 0 };
   }
 }
 
@@ -66,13 +76,10 @@ function ReviewControl({
     return <span className="reviewing-label"><i aria-hidden="true" /> Reviewing…</span>;
   }
   if (state.status === 'complete') {
-    const clean = state.findingCount === 0;
-    const result = clean
-      ? '✓ Clean'
-      : '● ' + state.findingCount + ' finding' + (state.findingCount === 1 ? '' : 's');
+    const summary = reviewSummary(state);
     return (
-      <Link className={'review-result ' + (clean ? 'clean' : 'has-findings')} href={'/pulls/' + pullNumber} prefetch={false}>
-        {result}
+      <Link className={'review-result ' + summary.tone} href={'/pulls/' + pullNumber} prefetch={false}>
+        {summary.label}
       </Link>
     );
   }
@@ -107,7 +114,7 @@ export default function PullRequests() {
   const review = useCallback(async (pullNumber: number) => {
     setStates((current) => ({
       ...current,
-      [pullNumber]: { status: 'reviewing', findingCount: 0 },
+      [pullNumber]: { status: 'reviewing', pendingFindingCount: 0, approvedFindingCount: 0 },
     }));
 
     try {
@@ -120,13 +127,13 @@ export default function PullRequests() {
       const result = await response.json() as { status: string; finding_count: number };
       setStates((current) => ({
         ...current,
-        [pullNumber]: reviewStateFrom(result.status, result.finding_count),
+        [pullNumber]: reviewStateFrom(result.status, result.finding_count, 0),
       }));
       return true;
     } catch {
       setStates((current) => ({
         ...current,
-        [pullNumber]: { status: 'failed', findingCount: 0 },
+        [pullNumber]: { status: 'failed', pendingFindingCount: 0, approvedFindingCount: 0 },
       }));
       return false;
     }
@@ -194,7 +201,7 @@ export default function PullRequests() {
           return {
             pullNumber: pull.number,
             status: state.status,
-            pendingFindingCount: state.findingCount,
+            pendingFindingCount: state.pendingFindingCount,
           };
         }),
         filter: pullFilter,
