@@ -13,9 +13,9 @@ test('fixture review produces the locked 0, 1, and 2 finding counts', () => {
 });
 
 test('fixture pull IDs accept only the three demo pull requests', () => {
-  assert.equal(getPullById('pr_102')?.number, 102);
+  assert.equal(getPullById('pr_2')?.number, 2);
   assert.equal(getPullById('pr_999'), undefined);
-  assert.equal(getPullById('../pr_102'), undefined);
+  assert.equal(getPullById('../pr_2'), undefined);
 });
 
 test('scanner finds snake_case declarations only on changed lines', () => {
