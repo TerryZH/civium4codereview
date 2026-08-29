@@ -12,3 +12,7 @@ export function reviewStateFrom(status: string, findingCount: number): ReviewSta
 export function reviewNeedsAction(state: ReviewState) {
   return state.status === 'complete' && state.findingCount > 0;
 }
+
+export function reviewStateOrLoading(state?: ReviewState): ReviewState {
+  return state ?? { status: 'loading', findingCount: 0 };
+}

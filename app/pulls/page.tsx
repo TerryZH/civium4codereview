@@ -3,7 +3,12 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { requestNextAction, type PullRequestFilter } from '@/lib/companion-agent';
-import { reviewNeedsAction, reviewStateFrom, type ReviewState } from '@/lib/review-state';
+import {
+  reviewNeedsAction,
+  reviewStateFrom,
+  reviewStateOrLoading,
+  type ReviewState,
+} from '@/lib/review-state';
 import { fixturePulls } from './data';
 
 const initialStates = Object.fromEntries(
@@ -184,11 +189,14 @@ export default function PullRequests() {
         openPullRequests: fixturePulls.map((pull) => ({ pullNumber: pull.number, author: pull.author })),
       },
       civium: {
-        reviews: fixturePulls.map((pull) => ({
-          pullNumber: pull.number,
-          status: states[pull.number].status,
-          pendingFindingCount: states[pull.number].findingCount,
-        })),
+        reviews: fixturePulls.map((pull) => {
+          const state = reviewStateOrLoading(states[pull.number]);
+          return {
+            pullNumber: pull.number,
+            status: state.status,
+            pendingFindingCount: state.findingCount,
+          };
+        }),
         filter: pullFilter,
       },
     });
@@ -231,7 +239,7 @@ export default function PullRequests() {
 
   const queueBusy = Object.values(states).some((state) => state.status === 'loading' || state.status === 'reviewing');
   const visiblePulls = pullFilter.mode === 'needs_action'
-    ? fixturePulls.filter((pull) => reviewNeedsAction(states[pull.number]))
+    ? fixturePulls.filter((pull) => reviewNeedsAction(reviewStateOrLoading(states[pull.number])))
     : pullFilter.mode === 'author'
       ? fixturePulls.filter((pull) => pull.author === pullFilter.author)
       : fixturePulls;
@@ -293,7 +301,7 @@ export default function PullRequests() {
               <div className="labels"><span>demo fixture</span><span>{pull.file.endsWith('.ts') ? 'typescript' : 'javascript'}</span></div>
             </div>
             <div className="review-state" aria-live="polite">
-              <ReviewControl pullNumber={pull.number} state={states[pull.number]} onReview={review} />
+              <ReviewControl pullNumber={pull.number} state={reviewStateOrLoading(states[pull.number])} onReview={review} />
             </div>
           </article>
         ))}
