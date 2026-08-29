@@ -42,6 +42,22 @@ function pullFromPath(pathname) {
     : null;
 }
 
+function conversationReminder(findingCount) {
+  if (findingCount === 0) {
+    return {
+      title: 'Review complete',
+      message: 'There are no draft PR review findings waiting for you.',
+      action: null,
+    };
+  }
+  const singular = findingCount === 1;
+  return {
+    title: 'Review findings ready',
+    message: `I’ve drafted ${findingCount} PR review finding${singular ? '' : 's'} for you. Open Files changed to review ${singular ? 'it' : 'them'} inline, then approve or dismiss ${singular ? 'it' : 'each one'}.`,
+    action: 'Open Files changed →',
+  };
+}
+
 function isSupportedFile(filename) {
   return /\.[cm]?[jt]sx?$/i.test(filename);
 }
@@ -126,6 +142,7 @@ function reviewStateEntries(value) {
 }
 
 const reviewApi = {
+  conversationReminder,
   isReviewerSessionName,
   isSupportedFile,
   pullFromPath,

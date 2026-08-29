@@ -104,6 +104,7 @@ function createPanel() {
   mark.textContent = 'C';
   const copy = document.createElement('div');
   const title = document.createElement('strong');
+  title.dataset.civiumTitle = '';
   title.textContent = 'Civium extension preview';
   const status = document.createElement('p');
   status.dataset.civiumStatus = '';
@@ -299,27 +300,27 @@ function renderFindings() {
     ? active.filter((finding) => !insertFinding(finding))
     : [];
   const root = panel();
+  const title = root.querySelector('[data-civium-title]');
   const status = root.querySelector('[data-civium-status]');
-  status.textContent = pending.length
-    ? `${pending.length} draft finding${pending.length === 1 ? '' : 's'} from ${reviewResult.filesReviewed} supported file${reviewResult.filesReviewed === 1 ? '' : 's'}.`
-    : `Review complete across ${reviewResult.filesReviewed} supported file${reviewResult.filesReviewed === 1 ? '' : 's'} — no draft findings remain.`;
-
   const fallback = root.querySelector('[data-civium-fallback]');
   fallback.replaceChildren();
   if (pull?.view === 'conversation') {
-    for (const finding of active) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'civium-extension-summary-finding';
-      wrapper.dataset.civiumExtension = 'finding';
-      wrapper.dataset.civiumFinding = findingKey(finding);
-      const location = document.createElement('small');
-      location.className = 'civium-extension-finding-location';
-      location.textContent = `${finding.path}:${finding.line}`;
-      wrapper.append(location, createFindingCard(finding, wrapper));
-      fallback.append(wrapper);
+    const reminder = self.CiviumReview.conversationReminder(pending.length);
+    title.textContent = reminder.title;
+    status.textContent = reminder.message;
+    if (reminder.action) {
+      const link = document.createElement('a');
+      link.className = 'civium-extension-reminder-link';
+      link.href = `/${pull.owner}/${pull.repository}/pull/${pull.pullNumber}/files`;
+      link.textContent = reminder.action;
+      fallback.append(link);
     }
     return;
   }
+  title.textContent = 'Civium extension preview';
+  status.textContent = pending.length
+    ? `${pending.length} draft finding${pending.length === 1 ? '' : 's'} from ${reviewResult.filesReviewed} supported file${reviewResult.filesReviewed === 1 ? '' : 's'}.`
+    : `Review complete across ${reviewResult.filesReviewed} supported file${reviewResult.filesReviewed === 1 ? '' : 's'} — no draft findings remain.`;
   if (missing.length) {
     const note = document.createElement('small');
     note.textContent = 'Waiting for GitHub to render these diff lines:';

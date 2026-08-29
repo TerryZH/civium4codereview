@@ -119,8 +119,19 @@
 .civium-extension-panel p { margin: 3px 0 0; color: #57606a; font-size: 12px; }
 .civium-extension-panel small { display: block; margin-top: 8px; color: #57606a; }
 .civium-extension-panel ul { margin: 4px 0 0; padding-left: 18px; font-size: 11px; }
-.civium-extension-summary-finding { margin-top: 12px; }
-.civium-extension-finding-location { margin: 0 0 5px !important; font: 600 10px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.civium-extension-reminder-link {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1px solid #1f883d;
+  border-radius: 6px;
+  background: #1f883d;
+  color: white;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.civium-extension-reminder-link:hover { background: #1a7f37; color: white; text-decoration: none; }
 
 .civium-extension-mark {
   display: grid;
@@ -216,7 +227,6 @@
   .civium-extension-row > td { background: #161b22 !important; color: #f0f6fc; }
   .civium-extension-panel p,
   .civium-extension-panel small,
-  .civium-extension-finding-location,
   .civium-extension-companion header p,
   .civium-extension-reply,
   .civium-extension-presence,

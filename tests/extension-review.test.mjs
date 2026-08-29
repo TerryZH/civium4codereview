@@ -9,6 +9,7 @@ vm.runInNewContext(
   context,
 );
 const {
+  conversationReminder,
   isReviewerSessionName,
   isSupportedFile,
   pullFromPath,
@@ -20,6 +21,24 @@ const {
   scanPatch,
 } = context.module.exports;
 const plain = (value) => JSON.parse(JSON.stringify(value));
+
+test('extension gives a concise Conversation-page handoff to inline findings', () => {
+  assert.deepEqual(plain(conversationReminder(1)), {
+    title: 'Review findings ready',
+    message: 'I’ve drafted 1 PR review finding for you. Open Files changed to review it inline, then approve or dismiss it.',
+    action: 'Open Files changed →',
+  });
+  assert.deepEqual(plain(conversationReminder(2)), {
+    title: 'Review findings ready',
+    message: 'I’ve drafted 2 PR review findings for you. Open Files changed to review them inline, then approve or dismiss each one.',
+    action: 'Open Files changed →',
+  });
+  assert.deepEqual(plain(conversationReminder(0)), {
+    title: 'Review complete',
+    message: 'There are no draft PR review findings waiting for you.',
+    action: null,
+  });
+});
 
 test('extension recognizes GitHub conversation and Files changed routes', () => {
   assert.deepEqual(plain(pullFromPath('/TerryZH/civium4codereview/pull/2')), {
