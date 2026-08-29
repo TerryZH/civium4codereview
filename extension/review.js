@@ -30,6 +30,18 @@ function reviewHistoryStorageKey(sessionName, repositoryKey) {
   return `review-states:${sessionName}:${repositoryKey}`;
 }
 
+function pullFromPath(pathname) {
+  const match = pathname.match(/^\/([^/]+)\/([^/]+)\/pull\/(\d+)(\/files)?\/?$/);
+  return match
+    ? {
+        owner: match[1],
+        repository: match[2],
+        pullNumber: Number(match[3]),
+        view: match[4] ? 'files' : 'conversation',
+      }
+    : null;
+}
+
 function isSupportedFile(filename) {
   return /\.[cm]?[jt]sx?$/i.test(filename);
 }
@@ -116,6 +128,7 @@ function reviewStateEntries(value) {
 const reviewApi = {
   isReviewerSessionName,
   isSupportedFile,
+  pullFromPath,
   requestNextAction,
   reviewHistoryStorageKey,
   reviewerSessionName,

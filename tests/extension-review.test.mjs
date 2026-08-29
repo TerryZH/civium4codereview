@@ -11,6 +11,7 @@ vm.runInNewContext(
 const {
   isReviewerSessionName,
   isSupportedFile,
+  pullFromPath,
   requestNextAction,
   reviewHistoryStorageKey,
   reviewerSessionName,
@@ -19,6 +20,16 @@ const {
   scanPatch,
 } = context.module.exports;
 const plain = (value) => JSON.parse(JSON.stringify(value));
+
+test('extension recognizes GitHub conversation and Files changed routes', () => {
+  assert.deepEqual(plain(pullFromPath('/TerryZH/civium4codereview/pull/2')), {
+    owner: 'TerryZH', repository: 'civium4codereview', pullNumber: 2, view: 'conversation',
+  });
+  assert.deepEqual(plain(pullFromPath('/TerryZH/civium4codereview/pull/2/files')), {
+    owner: 'TerryZH', repository: 'civium4codereview', pullNumber: 2, view: 'files',
+  });
+  assert.equal(pullFromPath('/TerryZH/civium4codereview/pull/2/commits'), null);
+});
 
 test('extension review finds snake_case declarations on added lines with correct new line numbers', () => {
   const patch = [

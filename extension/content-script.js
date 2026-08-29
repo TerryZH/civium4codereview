@@ -30,10 +30,7 @@ function repositoryFromLocation() {
 }
 
 function pullFromLocation() {
-  const match = location.pathname.match(/^\/([^/]+)\/([^/]+)\/pull\/(\d+)\/files\/?$/);
-  return match
-    ? { owner: match[1], repository: match[2], pullNumber: Number(match[3]) }
-    : null;
+  return self.CiviumReview.pullFromPath(location.pathname);
 }
 
 function isPullList() {
@@ -295,9 +292,12 @@ function insertFinding(finding) {
 
 function renderFindings() {
   if (!reviewResult) return;
+  const pull = pullFromLocation();
   const active = reviewResult.findings.filter((finding) => !dismissed.has(findingKey(finding)));
   const pending = active.filter((finding) => !publishedFindings.has(findingKey(finding)));
-  const missing = active.filter((finding) => !insertFinding(finding));
+  const missing = pull?.view === 'files'
+    ? active.filter((finding) => !insertFinding(finding))
+    : [];
   const root = panel();
   const status = root.querySelector('[data-civium-status]');
   status.textContent = pending.length
@@ -306,6 +306,20 @@ function renderFindings() {
 
   const fallback = root.querySelector('[data-civium-fallback]');
   fallback.replaceChildren();
+  if (pull?.view === 'conversation') {
+    for (const finding of active) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'civium-extension-summary-finding';
+      wrapper.dataset.civiumExtension = 'finding';
+      wrapper.dataset.civiumFinding = findingKey(finding);
+      const location = document.createElement('small');
+      location.className = 'civium-extension-finding-location';
+      location.textContent = `${finding.path}:${finding.line}`;
+      wrapper.append(location, createFindingCard(finding, wrapper));
+      fallback.append(wrapper);
+    }
+    return;
+  }
   if (missing.length) {
     const note = document.createElement('small');
     note.textContent = 'Waiting for GitHub to render these diff lines:';
@@ -653,8 +667,8 @@ async function reviewCurrentPage() {
     return;
   }
 
-  reportedPageMode = 'files';
-  const key = `${pull.owner}/${pull.repository}#${pull.pullNumber}`;
+  reportedPageMode = pull.view;
+  const key = `${pull.owner}/${pull.repository}#${pull.pullNumber}:${pull.view}`;
   if (key === currentPullKey) {
     renderFindings();
     return;
