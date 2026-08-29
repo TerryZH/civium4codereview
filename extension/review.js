@@ -16,6 +16,7 @@ const secondEnds = [
   'bay', 'brook', 'crest', 'field', 'glen', 'grove', 'harbor', 'hill',
   'lake', 'marsh', 'peak', 'pine', 'ridge', 'shore', 'vale', 'wood',
 ];
+const sessionAttribution = /\n\n_Civium reviewer session: \*\*[^\n*]+\*\*_\s*$/;
 
 function reviewerSessionName(bytes) {
   if (bytes.length < 4) throw new Error('Four random bytes are required.');
@@ -40,6 +41,28 @@ function pullFromPath(pathname) {
         view: match[4] ? 'files' : 'conversation',
       }
     : null;
+}
+
+function modernDiffPath(label) {
+  return typeof label === 'string' && label.startsWith('Diff for: ')
+    ? label.slice('Diff for: '.length)
+    : null;
+}
+
+function modernDiffLine(anchor) {
+  const match = typeof anchor === 'string' && anchor.match(/R(\d+)$/);
+  return match ? Number(match[1]) : null;
+}
+
+function hasEquivalentFindingComment(finding, comments) {
+  const message = finding.message.trim();
+  return comments.some((comment) =>
+    comment?.path === finding.path
+    && (comment.line ?? comment.original_line) === finding.line
+    && (comment.side ?? 'RIGHT') === 'RIGHT'
+    && typeof comment.body === 'string'
+    && comment.body.replace(/\r\n/g, '\n').replace(sessionAttribution, '').trim() === message,
+  );
 }
 
 function conversationReminder(findingCount) {
@@ -143,8 +166,11 @@ function reviewStateEntries(value) {
 
 const reviewApi = {
   conversationReminder,
+  hasEquivalentFindingComment,
   isReviewerSessionName,
   isSupportedFile,
+  modernDiffLine,
+  modernDiffPath,
   pullFromPath,
   requestNextAction,
   reviewHistoryStorageKey,

@@ -10,8 +10,11 @@ vm.runInNewContext(
 );
 const {
   conversationReminder,
+  hasEquivalentFindingComment,
   isReviewerSessionName,
   isSupportedFile,
+  modernDiffLine,
+  modernDiffPath,
   pullFromPath,
   requestNextAction,
   reviewHistoryStorageKey,
@@ -51,6 +54,42 @@ test('extension recognizes GitHub conversation and Files changed routes', () => 
     owner: 'TerryZH', repository: 'civium4codereview', pullNumber: 2, view: 'files',
   });
   assert.equal(pullFromPath('/TerryZH/civium4codereview/pull/2/commits'), null);
+});
+
+test('extension recognizes modern GitHub file and added-line anchors', () => {
+  assert.equal(modernDiffPath('Diff for: fixture/context.ts'), 'fixture/context.ts');
+  assert.equal(modernDiffPath('Changes to fixture/context.ts'), null);
+  assert.equal(modernDiffLine('diff-0d2488adR2'), 2);
+  assert.equal(modernDiffLine('diff-0d2488adL2'), null);
+});
+
+test('extension detects equivalent GitHub comments before publishing', () => {
+  const finding = {
+    path: 'fixture/context.ts',
+    line: 2,
+    message: 'Variable `user_id` uses snake_case.',
+  };
+  assert.equal(hasEquivalentFindingComment(finding, [{
+    ...finding,
+    body: finding.message + '\n\n_Civium reviewer session: **Solarsteady Falconridge**_',
+    original_line: finding.line,
+    side: 'RIGHT',
+  }]), true);
+  assert.equal(hasEquivalentFindingComment(finding, [{
+    ...finding,
+    line: 3,
+    body: finding.message,
+    side: 'RIGHT',
+  }]), false);
+});
+
+test('extension ships with access to its default publishing service', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../extension/manifest.json', import.meta.url), 'utf8'));
+  const worker = readFileSync(new URL('../extension/service-worker.js', import.meta.url), 'utf8');
+  const origin = 'https://civium-code-review-demo.iutu-9524.chatgpt.site';
+
+  assert.ok(worker.includes(`defaultServiceUrl = '${origin}'`));
+  assert.ok(manifest.host_permissions.includes(`${origin}/*`));
 });
 
 test('extension review finds snake_case declarations on added lines with correct new line numbers', () => {

@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { FixturePull } from '../data';
+import { fixtureRepository, type FixturePull } from '../data';
 import { detailStateFrom, visibleFindingsForPath, type DetailState, type StoredFinding } from '@/lib/finding-view';
+import { githubCommentBody, hasEquivalentInlineComment, type ExistingInlineComment } from '@/lib/github-comment';
 import { getReviewerSessionName, reviewerSessionHeaders } from '@/lib/reviewer-session';
 
 function FindingMessage({ message }: { message: string }) {
@@ -25,6 +26,26 @@ async function loadDetailState(pullNumber: number): Promise<DetailState> {
     findings: StoredFinding[];
   };
   return detailStateFrom(result.review_status, result.findings);
+}
+
+async function hasDuplicateGithubComment(
+  pullNumber: number,
+  finding: StoredFinding,
+  reviewerSession: string,
+) {
+  const { owner, repository } = fixtureRepository;
+  const response = await fetch(
+    `https://api.github.com/repos/${owner}/${repository}/pulls/${pullNumber}/comments?per_page=100`,
+    { headers: { Accept: 'application/vnd.github+json' } },
+  );
+  if (!response.ok) throw new Error('Could not check GitHub for an existing comment. Try again.');
+  const comments = await response.json() as ExistingInlineComment[];
+  return hasEquivalentInlineComment({
+    body: githubCommentBody(finding.message, reviewerSession),
+    path: finding.path,
+    line: finding.line,
+    side: 'RIGHT',
+  }, comments);
 }
 
 export default function PullDetail({ pull }: { pull: FixturePull }) {
@@ -91,19 +112,25 @@ export default function PullDetail({ pull }: { pull: FixturePull }) {
     }
   }
 
-  async function approve(findingId: string) {
-    setPublishing(findingId);
+  async function approve(finding: StoredFinding) {
     setPublishError(null);
-    setState((current) => ({
-      ...current,
-      findings: current.findings.map((finding) =>
-        finding.id === findingId ? { ...finding, status: 'publishing' } : finding),
-    }));
+    const reviewerSession = getReviewerSessionName();
     try {
-      const response = await fetch('/api/findings/' + findingId + '/publish', {
+      const duplicate = await hasDuplicateGithubComment(pull.number, finding, reviewerSession);
+      if (duplicate && !window.confirm(
+        'A matching inline comment already exists on GitHub. Publish another comment anyway?',
+      )) return;
+
+      setPublishing(finding.id);
+      setState((current) => ({
+        ...current,
+        findings: current.findings.map((currentFinding) =>
+          currentFinding.id === finding.id ? { ...currentFinding, status: 'publishing' } : currentFinding),
+      }));
+      const response = await fetch('/api/findings/' + finding.id + '/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...reviewerSessionHeaders() },
-        body: JSON.stringify({ reviewer_session: getReviewerSessionName() }),
+        body: JSON.stringify({ reviewer_session: reviewerSession }),
       });
       const result = await response.json() as { error?: string; finding?: StoredFinding };
       if (!response.ok || !result.finding) {
@@ -117,11 +144,11 @@ export default function PullDetail({ pull }: { pull: FixturePull }) {
     } catch (error) {
       setState((current) => ({
         ...current,
-        findings: current.findings.map((finding) =>
-          finding.id === findingId ? { ...finding, status: 'pending' } : finding),
+        findings: current.findings.map((currentFinding) =>
+          currentFinding.id === finding.id ? { ...currentFinding, status: 'pending' } : currentFinding),
       }));
       setPublishError({
-        id: findingId,
+        id: finding.id,
         message: error instanceof Error ? error.message : 'Publish request failed.',
       });
     } finally {
@@ -199,7 +226,7 @@ export default function PullDetail({ pull }: { pull: FixturePull }) {
                           className="approve-button"
                           type="button"
                           disabled={publishing !== null || dismissing !== null || finding.status !== 'pending'}
-                          onClick={() => void approve(finding.id)}
+                          onClick={() => void approve(finding)}
                         >
                           {publishing === finding.id || finding.status === 'publishing' ? 'Publishing…' : 'Approve'}
                         </button>

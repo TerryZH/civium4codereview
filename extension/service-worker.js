@@ -1,9 +1,12 @@
 'use strict';
 
+importScripts('review.js');
+
 const logPrefix = '[Civium extension]';
 const githubSlug = /^[A-Za-z0-9_.-]+$/;
 const reviewerSessionPattern = /^[A-Za-z]{4,32} [A-Za-z]{4,32}$/;
 const serviceUrlStorageKey = 'civium-service-url';
+const defaultServiceUrl = 'https://civium-code-review-demo.iutu-9524.chatgpt.site';
 const githubHeaders = {
   Accept: 'application/vnd.github+json',
   'X-GitHub-Api-Version': '2026-03-10',
@@ -29,6 +32,21 @@ function validRequestRepository(message, sender) {
     && repository.owner === message.owner
     && repository.repository === message.repository
     ? repository
+    : null;
+}
+
+function validFindingRequest(message, sender) {
+  const repository = validRequestRepository(message, sender);
+  const finding = message.finding;
+  return repository
+    && Number.isInteger(message.pullNumber)
+    && message.pullNumber > 0
+    && reviewerSessionPattern.test(message.reviewerSession)
+    && typeof finding?.headSha === 'string'
+    && typeof finding?.path === 'string'
+    && Number.isInteger(finding?.line)
+    && typeof finding?.message === 'string'
+    ? { repository, finding }
     : null;
 }
 
@@ -69,26 +87,14 @@ async function reviewPublicPull(message, sender) {
 }
 
 async function publishFinding(message, sender) {
-  const repository = validRequestRepository(message, sender);
-  const finding = message.finding;
-  if (
-    !repository
-    || !Number.isInteger(message.pullNumber)
-    || message.pullNumber < 1
-    || !reviewerSessionPattern.test(message.reviewerSession)
-    || typeof finding?.headSha !== 'string'
-    || typeof finding?.path !== 'string'
-    || !Number.isInteger(finding?.line)
-    || typeof finding?.message !== 'string'
-  ) {
+  const request = validFindingRequest(message, sender);
+  if (!request) {
     return { error: 'The finding cannot be published from this page.' };
   }
+  const { repository, finding } = request;
 
   const stored = await chrome.storage.local.get(serviceUrlStorageKey);
-  const serviceUrl = stored[serviceUrlStorageKey];
-  if (typeof serviceUrl !== 'string' || !serviceUrl) {
-    return { error: 'Set the Civium service URL in extension options.', setupRequired: true };
-  }
+  const serviceUrl = stored[serviceUrlStorageKey] || defaultServiceUrl;
 
   try {
     const response = await fetch(`${serviceUrl}/api/extension/publish`, {
@@ -116,16 +122,31 @@ async function publishFinding(message, sender) {
     return { commentUrl: result.comment_url, publication: result.publication };
   } catch (error) {
     console.error(logPrefix, 'publishing service request failed', error);
-    return {
-      error: 'The Civium publishing service could not be reached. Check extension options.',
-      setupRequired: true,
-    };
+    return { error: 'The Civium publishing service could not be reached.' };
+  }
+}
+
+async function checkFindingDuplicate(message, sender) {
+  const request = validFindingRequest(message, sender);
+  if (!request) return { error: 'The finding cannot be checked from this page.' };
+  const { repository, finding } = request;
+  const url = `https://api.github.com/repos/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.repository)}/pulls/${message.pullNumber}/comments?per_page=100`;
+  try {
+    const response = await fetch(url, { headers: githubHeaders });
+    if (!response.ok) return { error: 'Could not check GitHub for an existing comment. Try again.' };
+    const comments = await response.json();
+    return { duplicate: self.CiviumReview.hasEquivalentFindingComment(finding, comments) };
+  } catch (error) {
+    console.error(logPrefix, 'duplicate check failed', error);
+    return { error: 'Could not check GitHub for an existing comment. Try again.' };
   }
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const handler = message?.type === 'review-public-pull'
     ? reviewPublicPull
+    : message?.type === 'check-finding-duplicate'
+      ? checkFindingDuplicate
     : message?.type === 'publish-finding'
       ? publishFinding
       : null;

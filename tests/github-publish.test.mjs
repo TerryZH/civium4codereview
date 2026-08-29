@@ -69,9 +69,10 @@ test('publishes a current finding with the reviewer session attached', async () 
     side: finding.side,
     commit_id: finding.head_sha,
   });
+  assert.equal(requests.some(({ url }) => url.endsWith('/comments?per_page=100')), false);
 });
 
-test('reuses an equivalent comment and refuses a stale finding', async () => {
+test('always posts valid findings and refuses stale findings', async () => {
   let currentHead = finding.head_sha;
   let currentFiles = files;
   let createCalls = 0;
@@ -79,27 +80,22 @@ test('reuses an equivalent comment and refuses a stale finding', async () => {
     if (url.includes('/access_tokens')) return Response.json({ token: 'installation-token' });
     if (url.endsWith('/pulls/102')) return Response.json({ head: { sha: currentHead } });
     if (url.endsWith('/pulls/102/files?per_page=100')) return Response.json(currentFiles);
-    if (url.endsWith('/pulls/102/comments?per_page=100')) {
-      return Response.json([{
-        id: 55,
-        html_url: 'https://github.com/civium/code-review-demo/pull/102#discussion_r55',
-        body: 'Variable `user_id` uses snake_case.\n\n_Civium reviewer session: **Solarsteady Wolfridge**_',
-        path: finding.path,
-        line: finding.line,
-        original_line: finding.line,
-        side: finding.side,
-      }]);
+    if (url.endsWith('/pulls/102/comments') && init.method === 'POST') {
+      createCalls += 1;
+      return Response.json({
+        id: 77,
+        html_url: 'https://github.com/civium/code-review-demo/pull/102#discussion_r77',
+      });
     }
-    if (init.method === 'POST') createCalls += 1;
     return Response.json({ message: 'Unexpected request' }, { status: 500 });
   };
 
   assert.deepEqual(
     await publishGithubFinding(config, finding, 'Amberbright Badgerbay', fetcher),
     {
-      kind: 'reused',
-      commentId: '55',
-      commentUrl: 'https://github.com/civium/code-review-demo/pull/102#discussion_r55',
+      kind: 'published',
+      commentId: '77',
+      commentUrl: 'https://github.com/civium/code-review-demo/pull/102#discussion_r77',
     },
   );
   currentFiles = [];
@@ -113,5 +109,5 @@ test('reuses an equivalent comment and refuses a stale finding', async () => {
     await publishGithubFinding(config, finding, 'Amberbright Badgerbay', fetcher),
     { kind: 'stale', currentHeadSha: 'new-head' },
   );
-  assert.equal(createCalls, 0);
+  assert.equal(createCalls, 1);
 });

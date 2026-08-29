@@ -505,16 +505,16 @@ POST /api/findings/{finding_id}/publish
 
 Behavior:
 
+Before this request, the client fetches the PR's existing inline comments and compares path, line, side, and substantive body while ignoring Civium session attribution. If a potential duplicate exists, the client warns the reviewer and only sends the request when the reviewer chooses to continue.
+
 1. Load finding.
 2. Confirm it is pending.
 3. Verify PR/head compatibility.
 4. Build the comment body with the visible two-word reviewer session name.
-5. Fetch the PR's existing inline comments and compare path, line, side, and substantive body while ignoring Civium session attribution.
-6. If an equivalent comment exists, store that comment instead of creating a duplicate.
-7. Otherwise, create a real inline GitHub PR comment.
-8. Store `github_comment_id`.
-9. Mark finding `published`.
-10. Return updated finding.
+5. Create a real inline GitHub PR comment. The endpoint does not suppress potential duplicates.
+6. Store `github_comment_id`.
+7. Mark finding `published`.
+8. Return updated finding.
 
 ---
 
@@ -892,7 +892,7 @@ After approval:
 
 - real GitHub comment exists at the correct line;
 - the comment visibly names the two-word reviewer session that published it;
-- an equivalent existing inline comment is reused rather than published twice, even when another reviewer session created it;
+- an equivalent existing inline comment triggers a warning before publishing, and the reviewer decides whether to create another comment;
 - finding stores GitHub comment ID and URL;
 - the finding is rendered in published state rather than as a pending draft;
 - below the divider, the demo note still explains the narrow snake_case-only review scope;

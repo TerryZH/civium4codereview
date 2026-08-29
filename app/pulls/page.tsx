@@ -22,7 +22,6 @@ const initialStates = Object.fromEntries(
 ) as Record<number, ReviewState>;
 const exampleAuthor = fixturePulls[1].author;
 
-type WebMcpTool = { name: string };
 type WebMcpInput = { pull_number?: number; mode?: PullRequestFilter['mode']; author?: string };
 type WebModelContext = {
   registerTool: (tool: {
@@ -31,8 +30,6 @@ type WebModelContext = {
     inputSchema: Record<string, unknown>;
     execute: (input: WebMcpInput) => Promise<string>;
   }, options: { signal: AbortSignal }) => Promise<void>;
-  getTools: () => Promise<WebMcpTool[]>;
-  executeTool: (tool: WebMcpTool, input: string) => Promise<string | null>;
 };
 
 function modelContext() {
@@ -222,16 +219,14 @@ export default function PullRequests() {
       ? 'Reviewing all open pull requests…'
       : 'Updating the pull request list…');
     try {
-      const mcp = modelContext();
-      if (!mcp) throw new Error('WebMCP unavailable');
-      const tools = await mcp.getTools();
       const results = await Promise.all(nextAction.functionCalls.map(async (functionCall) => {
-        const tool = tools.find(({ name }) => name === functionCall.name);
-        if (!tool) throw new Error('WebMCP tool unavailable');
-        const result = await mcp.executeTool(tool, JSON.stringify(functionCall.params));
-        return result ? (JSON.parse(result) as { success: boolean }).success : false;
+        if (functionCall.name === 'review_pull_request') {
+          return review(functionCall.params.pull_number);
+        }
+        setPullFilter(functionCall.params);
+        return true;
       }));
-      if (!results.every(Boolean)) throw new Error('WebMCP action failed');
+      if (!results.every(Boolean)) throw new Error('Companion action failed');
       setCompanionReply(nextAction.kind === 'filter_author'
         ? `Showing pull requests created by ${'author' in nextAction.functionCalls[0].params ? nextAction.functionCalls[0].params.author : ''}.`
         : {
@@ -241,8 +236,8 @@ export default function PullRequests() {
           }[nextAction.kind]);
     } catch {
       setCompanionReply(nextAction.kind === 'review_all'
-        ? 'WebMCP is not available in this browser. Click Review next to each pull request instead.'
-        : 'This Companion filter requires WebMCP in the supported browser.');
+        ? 'One or more reviews failed. Try again or use the Review buttons below.'
+        : 'The pull request list could not be updated. Try again.');
     } finally {
       setCompanionWorking(false);
     }

@@ -1,9 +1,5 @@
 import { sign } from 'node:crypto';
-import {
-  findEquivalentInlineComment,
-  githubCommentBody,
-  type ExistingInlineComment,
-} from './github-comment.ts';
+import { githubCommentBody } from './github-comment.ts';
 import { githubPatchHasFinding, type GithubPatchFile } from './github-patch-review.ts';
 
 const githubApiVersion = '2026-03-10';
@@ -25,11 +21,6 @@ export type PublishableFinding = {
   line: number;
   side: 'RIGHT';
   message: string;
-};
-
-type GithubReviewComment = ExistingInlineComment & {
-  id: number;
-  html_url: string;
 };
 
 function encode(value: object) {
@@ -118,20 +109,6 @@ export async function publishGithubFinding(
     line: finding.line,
     side: finding.side,
   };
-  const comments = await githubJson<GithubReviewComment[]>(
-    fetcher,
-    `${baseUrl}/pulls/${finding.pull_number}/comments?per_page=100`,
-    installation.token,
-  );
-  const equivalent = findEquivalentInlineComment(candidate, comments);
-  if (equivalent) {
-    return {
-      kind: 'reused' as const,
-      commentId: String(equivalent.id),
-      commentUrl: equivalent.html_url,
-    };
-  }
-
   const comment = await githubJson<{ id: number; html_url: string }>(
     fetcher,
     `${baseUrl}/pulls/${finding.pull_number}/comments`,

@@ -10,6 +10,11 @@ export type FixturePull = {
   code: { line: number; text: string; kind?: 'add' | 'context' }[];
 };
 
+export const fixtureRepository = {
+  owner: 'TerryZH',
+  repository: 'civium4codereview',
+};
+
 export const fixturePulls: FixturePull[] = [
   {
     number: 1,

@@ -19,18 +19,18 @@ The core demo is implemented against three frozen pull requests in [`TerryZH/civ
 - persisted findings matched to exact file and line positions in PR detail diffs;
 - pending-only finding dismissal persisted in D1 with immediate draft removal;
 - a registered `review_pull_request` WebMCP tool constrained to the three fixture pull requests;
-- a deterministic `requestNextAction` demo stand-in that maps Companion intent and page context to WebMCP calls;
-- a Civium Companion that reviews every open PR or filters the list by pending action or author through WebMCP;
+- a deterministic `requestNextAction` demo stand-in that maps Companion intent and page context to tool-shaped actions;
+- a Civium Companion that reviews every open PR or filters the list by pending action or author in any supported browser, alongside registered WebMCP tools for browser agents;
 - clickable prompt guidance and a manual-review fallback when WebMCP is unavailable;
 - a visible two-word identity that remains stable across browser restarts;
-- a GitHub App publication path that labels comments by session, rejects stale findings, and reuses equivalent inline comments;
+- a GitHub App publication path that labels comments by session, rejects stale findings, and lets reviewers confirm potential duplicate comments before publishing;
 - D1-backed per-client rate limiting on every anonymous mutation route;
 - live Approve feedback and persisted published findings with direct GitHub links;
 - fixture-only API validation and removal of misleading, nonfunctional repository controls.
 
 The pull-request detail view can also start or retry its review with synchronized persisted states.
 
-The detail-page Approve action publishes through the configured GitHub App. The production flow has been verified against the one-finding fixture, including persisted published state and equivalent-comment reuse.
+The detail-page Approve action checks for a potential duplicate, leaves the decision to the reviewer, and then publishes through the configured GitHub App. The publish endpoint always creates the requested comment.
 
 ## Remaining work
 

@@ -10,11 +10,9 @@ This unpacked Manifest V3 extension adds the Civium Companion to public GitHub p
 4. Select this `extension` directory.
 5. Open a public GitHub repository's pull-request list to use the Companion, or open a pull request to inspect its draft findings.
 
-## Connect publishing
+## Publishing
 
-1. Open the extension's **Details**, then **Extension options**.
-2. Enter the deployed Civium demo URL and grant access to that origin.
-3. Configure the demo's GitHub App bindings for the repository you want to publish to.
+Approve uses the deployed Civium demo automatically. Extension options can override the service URL for development.
 
 Approve sends the exact finding and persistent reviewer alias to the demo backend. The backend accepts only its configured repository, verifies the finding against the current patch, and publishes through the GitHub App.
 

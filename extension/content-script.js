@@ -124,6 +124,10 @@ function panel() {
 }
 
 function fileContainer(path) {
+  const modern = [...document.querySelectorAll('[aria-label^="Diff for: "]')]
+    .find((element) => self.CiviumReview.modernDiffPath(element.getAttribute('aria-label')) === path);
+  if (modern) return modern;
+
   const markers = [...document.querySelectorAll('[data-file-path], [data-tagsearch-path], [data-path]')]
     .filter((element) =>
       ['data-file-path', 'data-tagsearch-path', 'data-path']
@@ -135,11 +139,15 @@ function fileContainer(path) {
 }
 
 function lineRow(container, line) {
+  const modern = [...container.querySelectorAll('[data-line-anchor]')]
+    .find((element) => self.CiviumReview.modernDiffLine(element.getAttribute('data-line-anchor')) === line);
+  if (modern) return modern.closest('tr, [role="row"], [data-testid="diff-line"], .diff-line-row');
+
   const candidates = [...container.querySelectorAll('[data-line-number]')]
     .filter((element) => element.getAttribute('data-line-number') === String(line));
   const lineNumber = candidates.find((element) => element.classList.contains('blob-num-addition'))
     ?? candidates.at(-1);
-  return lineNumber?.closest('tr, [role="row"], [data-testid="diff-line"]') ?? null;
+  return lineNumber?.closest('tr, [role="row"], [data-testid="diff-line"], .diff-line-row') ?? null;
 }
 
 function createFindingCard(finding, wrapper) {
@@ -195,15 +203,8 @@ function createFindingCard(finding, wrapper) {
     if (publishError) {
       const error = document.createElement('small');
       error.setAttribute('role', 'alert');
-      error.textContent = publishError.message;
+      error.textContent = publishError;
       actions.append(error);
-      if (publishError.setupRequired) {
-        const configure = document.createElement('button');
-        configure.type = 'button';
-        configure.textContent = 'Open settings';
-        configure.addEventListener('click', () => void chrome.runtime.openOptionsPage());
-        actions.append(configure);
-      }
     }
   }
   footer.append(note, actions);
@@ -240,8 +241,7 @@ async function approveFinding(finding, wrapper) {
   publishErrors.delete(key);
   replaceFindingCard(finding, wrapper);
   try {
-    const response = await chrome.runtime.sendMessage({
-      type: 'publish-finding',
+    const request = {
       ...pull,
       reviewerSession: await ensureReviewerSession(),
       finding: {
@@ -250,19 +250,29 @@ async function approveFinding(finding, wrapper) {
         line: finding.line,
         message: finding.message,
       },
+    };
+    const duplicate = await chrome.runtime.sendMessage({
+      type: 'check-finding-duplicate',
+      ...request,
     });
+    if (duplicate?.error) {
+      publishErrors.set(key, duplicate.error);
+      return;
+    }
+    if (duplicate?.duplicate && !confirm(
+      'A matching inline comment already exists on GitHub. Publish another comment anyway?',
+    )) return;
+
+    const response = await chrome.runtime.sendMessage({ type: 'publish-finding', ...request });
     if (response?.error || typeof response?.commentUrl !== 'string') {
-      publishErrors.set(key, {
-        message: response?.error ?? 'The finding could not be published.',
-        setupRequired: Boolean(response?.setupRequired),
-      });
+      publishErrors.set(key, response?.error ?? 'The finding could not be published.');
     } else {
       publishedFindings.set(key, response.commentUrl);
       persistCurrentReviewState();
     }
   } catch (error) {
     console.error(logPrefix, 'could not publish finding', error);
-    publishErrors.set(key, { message: 'The finding could not be published.', setupRequired: false });
+    publishErrors.set(key, 'The finding could not be published.');
   } finally {
     publishingFindings.delete(key);
     replaceFindingCard(finding, wrapper);

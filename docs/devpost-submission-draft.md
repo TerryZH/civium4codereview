@@ -61,7 +61,7 @@ The reviewer sees each result in the normal review flow. Clean pull requests are
 
 The demo uses one intentionally narrow, deterministic rule: it finds snake_case variable declarations on changed JavaScript and TypeScript lines. That keeps the result repeatable and the promise honest. The point of this project is not to pretend we built a complete review engine in ten days. It is to show a better way for people and agents to review code together.
 
-In the final submission build, approving a pending finding will publish a real inline comment to a dedicated example GitHub repository. Publication will preserve reviewer-session attribution, reuse equivalent existing comments instead of duplicating them, and refuse to publish a finding if the pull request has changed since it was reviewed.
+In the final submission build, approving a pending finding will publish a real inline comment to a dedicated example GitHub repository. Before posting, the client will warn when an equivalent comment may already exist and let the reviewer decide whether to continue. Publication will preserve reviewer-session attribution and refuse to publish a finding if the pull request has changed since it was reviewed.
 
 > Final accuracy gate: the preceding publication paragraph must remain only if the deployed build completes and verifies the real GitHub flow. Otherwise replace it with an explicit limitation.
 
@@ -97,7 +97,7 @@ The pull-request queue registers two tools through `document.modelContext.regist
 
 Both tools update the same React state used by the visible interface. Review requests call server routes backed by Cloudflare D1. Review projects are deduplicated by repository, pull-request number, and head SHA. A TypeScript AST scanner evaluates only added lines, and persisted findings are matched back to their file and line in the diff.
 
-The on-page Civium Companion is a deterministic demo stand-in for intent selection: it maps a small set of supported requests to the same registered WebMCP tools. This keeps the interaction repeatable and makes unsupported requests explicit instead of pretending that a general AI model is connected.
+The on-page Civium Companion is a deterministic demo stand-in for intent selection: it maps a small set of supported requests to the same underlying actions exposed by the registered WebMCP tools. The on-page box works without WebMCP, while browser agents can use the semantic tools directly. This keeps the interaction repeatable and makes unsupported requests explicit instead of pretending that a general AI model is connected.
 
 #### How we built it
 
@@ -130,7 +130,7 @@ We also learned that agent actions need visible consequences. Trust comes from s
 
 #### What's next
 
-The publication path is connected to three frozen GitHub example pull requests through a minimally scoped GitHub App. Head-SHA staleness checks, duplicate-comment protection, persisted publication state, and anonymous rate limiting are active in the public deployment. Next, we will complete final browser testing and prepare the submission media.
+The publication path is connected to three frozen GitHub example pull requests through a minimally scoped GitHub App. Head-SHA staleness checks, client-side duplicate warnings, reviewer-controlled publication, persisted publication state, and anonymous rate limiting are active in the public deployment. Next, we will complete final browser testing and prepare the submission media.
 
 Longer term, Civium could support additional review rules and repositories while preserving the same draft-first, human-approved model. Those capabilities are outside this hackathon demo.
 
@@ -180,7 +180,7 @@ Evidence to show in the final demo:
 - [ ] One request starts multiple reviews.
 - [ ] Findings stay attached to the code that caused them.
 - [ ] Human approval and dismissal remain explicit.
-- [x] Published comments identify the reviewer session and avoid duplicates.
+- [x] Published comments identify the reviewer session and warn before potential duplicates while leaving the final decision to the reviewer.
 
 ### Creativity and Ambition
 
