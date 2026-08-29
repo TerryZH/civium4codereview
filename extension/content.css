@@ -1,0 +1,231 @@
+.civium-extension-panel {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  margin: 16px auto;
+  padding: 14px 16px;
+  max-width: 1280px;
+  border: 1px solid #8cbea0;
+  border-radius: 8px;
+  background: #f1faf4;
+  color: #1f2328;
+  box-shadow: 0 3px 12px rgba(30, 70, 48, .08);
+}
+
+.civium-extension-companion {
+  box-sizing: border-box;
+  max-width: 1280px;
+  margin: 16px auto;
+  overflow: hidden;
+  border: 1px solid #8cbea0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f1faf4, #fff);
+  color: #1f2328;
+  box-shadow: 0 8px 24px rgba(31, 122, 79, .08);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.civium-extension-companion > header {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 16px;
+  border-bottom: 1px solid #d7e8dd;
+}
+
+.civium-extension-companion header strong { display: block; font-size: 12px; }
+.civium-extension-companion header p { margin: 2px 0 0; color: #656d76; font-size: 10px; }
+.civium-extension-presence { display: flex; align-items: center; gap: 6px; color: #57606a; font-size: 10px; font-weight: 650; }
+.civium-extension-presence i { width: 7px; height: 7px; border-radius: 50%; background: #2da44e; }
+.civium-extension-session {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 7px;
+  padding: 6px 9px;
+  border: 1px solid #b6d7c2;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .8);
+  color: #57606a;
+}
+.civium-extension-session span { font-size: 8px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+.civium-extension-session strong { color: #116329; font-size: 10px; white-space: nowrap; }
+.civium-extension-session small { grid-column: 1 / -1; margin-top: 2px; font-size: 8px; }
+.civium-extension-reply { margin: 0; padding: 15px 16px 10px; color: #34423a; font-size: 12px; }
+.civium-extension-companion form { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 0 16px 9px; }
+.civium-extension-companion input {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 39px;
+  padding: 0 12px;
+  border: 1px solid #afb8c1;
+  border-radius: 7px;
+  background: white;
+  color: #24292f;
+  font: 12px inherit;
+}
+.civium-extension-companion input:focus { border-color: #54aeff; outline: 2px solid #54aeff55; }
+.civium-extension-companion form button {
+  border: 1px solid #1f883d;
+  border-radius: 7px;
+  background: #1f883d;
+  color: white;
+  padding: 0 15px;
+  cursor: pointer;
+  font: 650 11px inherit;
+}
+.civium-extension-companion form button:disabled { cursor: default; opacity: .55; }
+.civium-extension-suggestions { padding: 0 16px 13px; }
+.civium-extension-suggestions > span { display: block; margin-bottom: 6px; color: #656d76; font-size: 9px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.civium-extension-suggestions > div { display: grid; justify-items: start; gap: 6px; padding-left: 10px; }
+.civium-extension-suggestions button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #57606a;
+  cursor: pointer;
+  font: 9px inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.civium-extension-suggestions button:hover { color: #116329; }
+
+.civium-extension-review-state {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  flex-shrink: 0;
+  margin: 2px 8px 0 auto;
+  color: #57606a;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.civium-extension-review-state.clean { color: #1a7f37; }
+.civium-extension-review-state.has-findings { color: #bf8700; }
+.civium-extension-review-state button {
+  padding: 3px 2px;
+  border: 0;
+  background: transparent;
+  color: #1a7f37;
+  cursor: pointer;
+  font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.civium-extension-review-state button:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+.civium-extension-panel strong { display: block; font-size: 14px; }
+.civium-extension-panel p { margin: 3px 0 0; color: #57606a; font-size: 12px; }
+.civium-extension-panel small { display: block; margin-top: 8px; color: #57606a; }
+.civium-extension-panel ul { margin: 4px 0 0; padding-left: 18px; font-size: 11px; }
+
+.civium-extension-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: #1f883d;
+  color: white;
+  font: 700 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.civium-extension-row > td { padding: 8px 16px 16px 88px !important; background: #fff !important; }
+.civium-extension-row:not(tr) { padding: 8px 16px 16px; }
+
+.civium-extension-finding {
+  overflow: hidden;
+  border: 1px solid #8cbea0;
+  border-radius: 7px;
+  background: #fff;
+  color: #1f2328;
+  box-shadow: 0 4px 14px rgba(30, 70, 48, .08);
+}
+
+.civium-extension-finding > header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #d8e7dd;
+  background: #f1faf4;
+}
+
+.civium-extension-finding > p { margin: 0; padding: 16px; font-size: 13px; }
+.civium-extension-finding > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 16px;
+  padding: 12px 0;
+  border-top: 1px solid #d8dee4;
+  color: #57606a;
+  font-size: 11px;
+}
+
+.civium-extension-finding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.civium-extension-finding-actions > small { flex-basis: 100%; color: #cf222e; text-align: right; }
+.civium-extension-finding-actions > a { color: #1a7f37; font-weight: 650; text-decoration: none; }
+.civium-extension-finding-actions > a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.civium-extension-finding-actions > button:first-child { border-color: #1f883d; background: #1f883d; color: white; }
+
+.civium-extension-finding button {
+  padding: 5px 10px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #f6f8fa;
+  color: #24292f;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.civium-extension-label {
+  padding: 3px 7px;
+  border: 1px solid #93c4a6;
+  border-radius: 999px;
+  color: #116329;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 700px) {
+  .civium-extension-panel { grid-template-columns: auto 1fr; }
+  .civium-extension-panel > .civium-extension-session { grid-column: 2; }
+  .civium-extension-companion > header { grid-template-columns: auto 1fr auto; }
+  .civium-extension-companion > header > .civium-extension-session { grid-column: 2 / -1; }
+  .civium-extension-session small { display: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .civium-extension-panel,
+  .civium-extension-companion,
+  .civium-extension-finding,
+  .civium-extension-row > td { background: #161b22 !important; color: #f0f6fc; }
+  .civium-extension-panel p,
+  .civium-extension-panel small,
+  .civium-extension-companion header p,
+  .civium-extension-reply,
+  .civium-extension-presence,
+  .civium-extension-suggestions > span,
+  .civium-extension-suggestions button,
+  .civium-extension-finding > footer { color: #8c959f; }
+  .civium-extension-companion input { border-color: #30363d; background: #0d1117; color: #f0f6fc; }
+  .civium-extension-session { border-color: #2d4f38; background: #0d1117; color: #8c959f; }
+  .civium-extension-session strong { color: #3fb950; }
+  .civium-extension-finding > header { background: #17231b; }
+  .civium-extension-finding button { border-color: #30363d; background: #21262d; color: #f0f6fc; }
+  .civium-extension-finding-actions > button:first-child { border-color: #238636; background: #238636; color: white; }
+  .civium-extension-finding-actions > a { color: #3fb950; }
+  .civium-extension-review-state button { background: transparent; color: #3fb950; }
+}

@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1787846494447,
+      "tag": "0000_material_kate_bishop",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1788015291747,
+      "tag": "0001_steady_lady_vermin",
+      "breakpoints": true
+    }
+  ]
+}

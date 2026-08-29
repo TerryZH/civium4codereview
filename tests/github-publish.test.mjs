@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import { generateKeyPairSync, verify } from 'node:crypto';
+import test from 'node:test';
+import { createGithubAppJwt, publishGithubFinding } from '../lib/github-publish.ts';
+
+const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const privateKeyPem = privateKey.export({ type: 'pkcs1', format: 'pem' }).toString();
+const config = {
+  appId: '12345',
+  installationId: '67890',
+  privateKey: privateKeyPem,
+  owner: 'civium',
+  repository: 'code-review-demo',
+};
+const finding = {
+  pull_number: 102,
+  head_sha: 'abc123',
+  path: 'src/auth/context.ts',
+  line: 36,
+  side: 'RIGHT',
+  message: 'Variable `user_id` uses snake_case.',
+};
+const files = [{
+  filename: finding.path,
+  patch: '@@ -35,0 +36,1 @@\n+const user_id = readUser();',
+}];
+
+test('GitHub App JWT contains the required claims and a valid RS256 signature', () => {
+  const now = Date.UTC(2026, 7, 28, 12);
+  const jwt = createGithubAppJwt(config.appId, privateKeyPem, now);
+  const [header, payload, signature] = jwt.split('.');
+  const claims = JSON.parse(Buffer.from(payload, 'base64url').toString());
+
+  assert.deepEqual(JSON.parse(Buffer.from(header, 'base64url').toString()), { alg: 'RS256', typ: 'JWT' });
+  assert.equal(claims.iss, config.appId);
+  assert.equal(claims.iat, now / 1000 - 60);
+  assert.equal(claims.exp, now / 1000 + 9 * 60);
+  assert.equal(
+    verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), publicKey, Buffer.from(signature, 'base64url')),
+    true,
+  );
+});
+
+test('publishes a current finding with the reviewer session attached', async () => {
+  const requests = [];
+  const fetcher = async (url, init = {}) => {
+    requests.push({ url, init });
+    if (url.includes('/access_tokens')) return Response.json({ token: 'installation-token' });
+    if (url.endsWith('/pulls/102')) return Response.json({ head: { sha: finding.head_sha } });
+    if (url.endsWith('/pulls/102/files?per_page=100')) return Response.json(files);
+    if (url.endsWith('/pulls/102/comments?per_page=100')) return Response.json([]);
+    if (url.endsWith('/pulls/102/comments')) {
+      return Response.json({ id: 77, html_url: 'https://github.com/civium/code-review-demo/pull/102#discussion_r77' });
+    }
+    return Response.json({ message: 'Unexpected request' }, { status: 500 });
+  };
+
+  const result = await publishGithubFinding(config, finding, 'Amberbright Badgerbay', fetcher);
+  assert.deepEqual(result, {
+    kind: 'published',
+    commentId: '77',
+    commentUrl: 'https://github.com/civium/code-review-demo/pull/102#discussion_r77',
+  });
+  const published = JSON.parse(requests.at(-1).init.body);
+  assert.deepEqual(published, {
+    body: 'Variable `user_id` uses snake_case.\n\n_Civium reviewer session: **Amberbright Badgerbay**_',
+    path: finding.path,
+    line: finding.line,
+    side: finding.side,
+    commit_id: finding.head_sha,
+  });
+});
+
+test('reuses an equivalent comment and refuses a stale finding', async () => {
+  let currentHead = finding.head_sha;
+  let currentFiles = files;
+  let createCalls = 0;
+  const fetcher = async (url, init = {}) => {
+    if (url.includes('/access_tokens')) return Response.json({ token: 'installation-token' });
+    if (url.endsWith('/pulls/102')) return Response.json({ head: { sha: currentHead } });
+    if (url.endsWith('/pulls/102/files?per_page=100')) return Response.json(currentFiles);
+    if (url.endsWith('/pulls/102/comments?per_page=100')) {
+      return Response.json([{
+        id: 55,
+        html_url: 'https://github.com/civium/code-review-demo/pull/102#discussion_r55',
+        body: 'Variable `user_id` uses snake_case.\n\n_Civium reviewer session: **Solarsteady Wolfridge**_',
+        path: finding.path,
+        line: finding.line,
+        original_line: finding.line,
+        side: finding.side,
+      }]);
+    }
+    if (init.method === 'POST') createCalls += 1;
+    return Response.json({ message: 'Unexpected request' }, { status: 500 });
+  };
+
+  assert.deepEqual(
+    await publishGithubFinding(config, finding, 'Amberbright Badgerbay', fetcher),
+    {
+      kind: 'reused',
+      commentId: '55',
+      commentUrl: 'https://github.com/civium/code-review-demo/pull/102#discussion_r55',
+    },
+  );
+  currentFiles = [];
+  assert.deepEqual(
+    await publishGithubFinding(config, finding, 'Amberbright Badgerbay', fetcher),
+    { kind: 'invalid' },
+  );
+  currentFiles = files;
+  currentHead = 'new-head';
+  assert.deepEqual(
+    await publishGithubFinding(config, finding, 'Amberbright Badgerbay', fetcher),
+    { kind: 'stale', currentHeadSha: 'new-head' },
+  );
+  assert.equal(createCalls, 0);
+});

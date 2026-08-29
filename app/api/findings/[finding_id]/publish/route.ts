@@ -1,0 +1,60 @@
+import {
+  claimFindingForPublish,
+  completeFindingPublish,
+  enforceRateLimit,
+  releaseFindingPublish,
+} from '@/db';
+import { githubConfig } from '@/lib/github-config';
+import { publishGithubFinding } from '@/lib/github-publish';
+import { isReviewerSessionName } from '@/lib/reviewer-session';
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ finding_id: string }> },
+) {
+  const limited = await enforceRateLimit(request, 'publish', 10, 900);
+  if (limited) return limited;
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: 'Request body must be valid JSON.' }, { status: 400 });
+  }
+  const reviewerSession = (body as { reviewer_session?: unknown } | null)?.reviewer_session;
+  if (!isReviewerSessionName(reviewerSession)) {
+    return Response.json({ error: 'A valid reviewer session is required.' }, { status: 400 });
+  }
+
+  const config = githubConfig();
+  if (!config) {
+    return Response.json({ error: 'GitHub publishing is not configured yet.' }, { status: 503 });
+  }
+
+  const findingId = (await params).finding_id;
+  const claim = await claimFindingForPublish(findingId);
+  if (claim.kind === 'not_found') {
+    return Response.json({ error: 'Finding not found.' }, { status: 404 });
+  }
+  if (claim.kind === 'not_pending') {
+    return Response.json({ error: 'Finding is not pending.', finding: claim.finding }, { status: 409 });
+  }
+
+  try {
+    const result = await publishGithubFinding(config, claim.finding, reviewerSession);
+    if (result.kind === 'stale' || result.kind === 'invalid') {
+      await releaseFindingPublish(findingId);
+      return Response.json(
+        { error: 'This finding is no longer present in the pull request. Review it again before publishing.' },
+        { status: 409 },
+      );
+    }
+    const finding = await completeFindingPublish(findingId, result.commentId, result.commentUrl);
+    if (!finding) throw new Error('The finding publication state changed unexpectedly.');
+    return Response.json({ finding, publication: result.kind });
+  } catch (error) {
+    await releaseFindingPublish(findingId);
+    console.error('GitHub publication failed.', error);
+    return Response.json({ error: 'GitHub could not publish this finding.' }, { status: 502 });
+  }
+}

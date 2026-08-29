@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Civium Code Review Preview",
+  "version": "0.4.0",
+  "description": "Prepares draft findings on public GitHub pull requests.",
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "host_permissions": [
+    "https://api.github.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*/*/pulls*",
+        "https://github.com/*/*/pull/*"
+      ],
+      "js": [
+        "review.js",
+        "content-script.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
