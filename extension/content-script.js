@@ -124,9 +124,14 @@ function panel() {
 }
 
 function fileContainer(path) {
-  return [...document.querySelectorAll('[data-tagsearch-path], [data-path]')].find((element) =>
-    element.getAttribute('data-tagsearch-path') === path || element.getAttribute('data-path') === path,
-  );
+  const markers = [...document.querySelectorAll('[data-file-path], [data-tagsearch-path], [data-path]')]
+    .filter((element) =>
+      ['data-file-path', 'data-tagsearch-path', 'data-path']
+        .some((attribute) => element.getAttribute(attribute) === path),
+    );
+  return markers.find((element) => element.querySelector('[data-line-number]'))
+    ?? markers.map((element) => element.closest('[data-file-path], [data-tagsearch-path], .file'))
+      .find((element) => element?.querySelector('[data-line-number]'));
 }
 
 function lineRow(container, line) {
@@ -134,7 +139,7 @@ function lineRow(container, line) {
     .filter((element) => element.getAttribute('data-line-number') === String(line));
   const lineNumber = candidates.find((element) => element.classList.contains('blob-num-addition'))
     ?? candidates.at(-1);
-  return lineNumber?.closest('tr, [role="row"]') ?? null;
+  return lineNumber?.closest('tr, [role="row"], [data-testid="diff-line"]') ?? null;
 }
 
 function createFindingCard(finding, wrapper) {
