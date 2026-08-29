@@ -54,7 +54,7 @@ async function loadReviewState(pullNumber: number): Promise<ReviewState> {
     };
     return reviewStateFrom(
       review.review_status,
-      review.findings.filter((finding) => finding.status === 'pending' || finding.status === 'publishing').length,
+      review.findings.filter((finding) => finding.status === 'pending').length,
       review.findings.filter((finding) => finding.status === 'published').length,
     );
   } catch {
