@@ -1081,32 +1081,32 @@ The following are now explicitly out of scope:
 ## GitHub Fixture Setup
 
 - [x] Select the public `TerryZH/civium4codereview` repository.
-- [ ] Add small JS/TS project.
-- [ ] Create clean PR A.
-- [ ] Create one-finding PR B.
-- [ ] Create two-finding PR C.
-- [ ] Verify exact expected finding locations.
-- [ ] Freeze fixture PRs.
+- [x] Add small JS/TS fixtures.
+- [x] Create clean PR A.
+- [x] Create one-finding PR B.
+- [x] Create two-finding PR C.
+- [x] Verify exact expected finding locations.
+- [x] Freeze fixture PRs.
 
 ## GitHub App
 
-- [ ] Create Civium GitHub App.
-- [ ] Grant minimal permissions.
-- [ ] Generate private key.
-- [ ] Store secrets securely.
-- [ ] Install only on fixture repo.
-- [ ] Verify read access.
-- [ ] Verify comment publishing.
-- [ ] Verify no unnecessary GitHub permissions are granted.
+- [x] Create Civium GitHub App.
+- [x] Grant minimal permissions.
+- [x] Generate private key.
+- [x] Store secrets securely.
+- [x] Install only on fixture repo.
+- [x] Verify read access.
+- [x] Verify comment publishing.
+- [x] Verify no unnecessary GitHub permissions are granted.
 
 ## Hosted Demo
 
-- [ ] Provision deployment.
-- [ ] Provision persistent storage.
-- [ ] Configure GitHub secrets.
-- [ ] Constrain all demo actions to the fixture repository.
-- [ ] Add anonymous/demo rate limiting.
-- [ ] Ensure users cannot use the demo API against arbitrary GitHub repos.
+- [x] Provision deployment.
+- [x] Provision persistent storage.
+- [x] Configure GitHub secrets.
+- [x] Constrain all demo actions to the fixture repository.
+- [x] Add anonymous/demo rate limiting.
+- [x] Ensure users cannot use the demo API against arbitrary GitHub repos.
 - [ ] Test from a fresh browser session.
 - [ ] Test in the challenge-supported WebMCP browser environment.
 

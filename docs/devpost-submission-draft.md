@@ -130,22 +130,20 @@ We also learned that agent actions need visible consequences. Trust comes from s
 
 #### What's next
 
-The publication path, head-SHA staleness check, and duplicate-comment protection are implemented behind server configuration. Next, we will connect them to a dedicated, frozen GitHub example repository and a minimally scoped GitHub App, then add anonymous rate limiting, complete final browser testing, and prepare the submission media.
+The publication path is connected to three frozen GitHub example pull requests through a minimally scoped GitHub App. Head-SHA staleness checks, duplicate-comment protection, persisted publication state, and anonymous rate limiting are active in the public deployment. Next, we will complete final browser testing and prepare the submission media.
 
 Longer term, Civium could support additional review rules and repositories while preserving the same draft-first, human-approved model. Those capabilities are outside this hackathon demo.
 
 ## Testing instructions draft
 
-> Complete these instructions only after the real example repository and deployed URL are stable.
-
-1. Open `[LIVE URL]` in ChatGPT's in-app browser or Chrome 149+ with WebMCP enabled.
+1. Open `https://civium-code-review-demo.iutu-9524.chatgpt.site` in ChatGPT's in-app browser or Chrome 149+ with WebMCP enabled.
 2. Read the two-point demo disclaimer and choose **Enter demo**.
 3. On the pull-request queue, ask the browser agent: `Review all open pull requests.`
 4. Confirm that every visible row enters a reviewing state and then shows its result.
 5. Ask: `Show pull requests pending my action.`
 6. Open a result with findings and verify that each Civium draft appears below its changed line.
 7. Dismiss one pending finding and confirm that it disappears without creating a GitHub comment.
-8. `[FINAL BUILD ONLY]` Approve another pending finding and follow **View comment on GitHub** to the real inline comment.
+8. Approve another pending finding and follow **View comment on GitHub** to the real inline comment.
 
 Expected test credentials: none, unless deployment access changes. If authentication is added, place judge-only credentials in Devpost's credential field, not in this repository.
 
@@ -169,9 +167,9 @@ The project provides a coherent landing page, review queue, persisted review lif
 Evidence to verify before submission:
 
 - [ ] The deployed golden path passes from a fresh browser session.
-- [ ] D1 data persists across navigation and refresh.
-- [ ] The real example repository produces the locked expected findings.
-- [ ] All tests, lint, and production build pass at the submitted commit.
+- [x] D1 data persists across requests and navigation.
+- [x] The real example repository produces the locked expected findings.
+- [x] All tests, lint, and production build pass at the submitted commit.
 
 ### Potential Impact
 
@@ -182,7 +180,7 @@ Evidence to show in the final demo:
 - [ ] One request starts multiple reviews.
 - [ ] Findings stay attached to the code that caused them.
 - [ ] Human approval and dismissal remain explicit.
-- [ ] Published comments identify the reviewer session and avoid duplicates.
+- [x] Published comments identify the reviewer session and avoid duplicates.
 
 ### Creativity and Ambition
 
@@ -190,7 +188,7 @@ The central idea is a shared review surface: the agent orchestrates work through
 
 ## URLs and form fields to complete
 
-- Live application: `[PENDING]`
+- Live application: `https://civium-code-review-demo.iutu-9524.chatgpt.site`
 - Public source repository: `https://github.com/TerryZH/civium4codereview`
 - YouTube demo: `[DEFERRED UNTIL REAL GITHUB EXAMPLE IS RUNNING]`
 - Repository license: `MIT`
@@ -200,7 +198,7 @@ The central idea is a shared review surface: the agent orchestrates work through
 
 ## Deferred media
 
-Do not create or capture these against fixture-only data:
+Do not create or capture these until the full deployed golden path is stable:
 
 - project thumbnail or cover image;
 - screenshot gallery;
@@ -208,7 +206,7 @@ Do not create or capture these against fixture-only data:
 - YouTube title, description, or upload;
 - video script or shot list.
 
-Prepare them only after the deployed site is using the dedicated real GitHub example repository and the complete golden path has passed twice from fresh sessions.
+Prepare them only after the complete golden path has passed twice from fresh sessions.
 
 ## Final accuracy and compliance gate
 
@@ -216,9 +214,9 @@ Prepare them only after the deployed site is using the dedicated real GitHub exa
 - [ ] Remove any claim that is not demonstrated by the submitted live build.
 - [ ] Confirm the public repository contains no production Civium/PACT code, proprietary rules, secrets, fixture GitHub App private keys, or prior demo comments.
 - [ ] Confirm third-party code, assets, names, and music are licensed for submission use.
-- [ ] Select and add an open-source license.
-- [ ] Verify the license is detected in the public repository's About section.
-- [ ] Verify the live URL is free to access throughout judging.
-- [ ] Verify the repository and deployment correspond to the same submitted commit.
+- [x] Select and add an open-source license.
+- [x] Verify the license is detected in the public repository's About section.
+- [x] Verify the live URL is free to access throughout judging.
+- [x] Verify the repository and deployment correspond to the same submitted source state.
 - [ ] Submit before September 3, 2026 at 4:00 PM EDT.
 - [ ] Freeze the Devpost entry, public repository, and live deployment throughout the judging period.

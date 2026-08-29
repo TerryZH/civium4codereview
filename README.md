@@ -4,7 +4,7 @@ This repository implements the hackathon demo contract for Civium Systems for Co
 
 ## Current progress
 
-Development Chunks 1, 4–8, and 10 are implemented with static fixture data. Safe portions of Chunk 12 judge-experience polish are also complete:
+The core demo is implemented against three frozen pull requests in [`TerryZH/civium4codereview`](https://github.com/TerryZH/civium4codereview):
 
 - disclaimer and entry page;
 - GitHub-inspired pull request list;
@@ -24,16 +24,17 @@ Development Chunks 1, 4–8, and 10 are implemented with static fixture data. Sa
 - clickable prompt guidance and a manual-review fallback when WebMCP is unavailable;
 - a visible two-word identity that remains stable across browser restarts;
 - a GitHub App publication path that labels comments by session, rejects stale findings, and reuses equivalent inline comments;
+- D1-backed per-client rate limiting on every anonymous mutation route;
 - live Approve feedback and persisted published findings with direct GitHub links;
 - fixture-only API validation and removal of misleading, nonfunctional repository controls.
 
 The pull-request detail view can also start or retry its review with synchronized persisted states.
 
-The detail-page Approve action calls the real publication endpoint. Until GitHub bindings are configured, it fails visibly without changing the finding or simulating a comment.
+The detail-page Approve action publishes through the configured GitHub App. The production flow has been verified against the one-finding fixture, including persisted published state and equivalent-comment reuse.
 
 ## Remaining work
 
-GitHub-dependent Chunks 2 and 3 will use [`TerryZH/civium4codereview`](https://github.com/TerryZH/civium4codereview) as both the public source repository and the dedicated fixture repository. Three frozen pull requests and minimally scoped GitHub App credentials are still required. The static fixture PR metadata must then be replaced with the real pull-request data and the complete publication flow verified. Anonymous rate limiting is required before changing the current owner-only Site to public access. Database reset and full golden-path rehearsal remain final demo-preparation tasks.
+Final work is limited to resetting the demo database, rehearsing the complete browser-agent golden path twice from fresh sessions, and preparing the submission media.
 
 ## GitHub publication configuration
 
