@@ -13,7 +13,7 @@ console.info(logPrefix, 'service worker loaded', { version: chrome.runtime.getMa
 
 function repositoryFromUrl(url) {
   try {
-    const match = new URL(url).pathname.match(/^\/([^/]+)\/([^/]+)\/(?:pulls\/?|pull\/\d+(?:\/files)?\/?)$/);
+    const match = new URL(url).pathname.match(/^\/([^/]+)\/([^/]+)\/(?:pulls\/?|pull\/\d+(?:\/(?:changes|files))?\/?)$/);
     if (!match) return null;
     return { owner: match[1], repository: match[2] };
   } catch {

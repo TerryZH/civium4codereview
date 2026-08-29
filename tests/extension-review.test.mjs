@@ -47,6 +47,9 @@ test('extension recognizes GitHub conversation and Files changed routes', () => 
   assert.deepEqual(plain(pullFromPath('/TerryZH/civium4codereview/pull/2/files')), {
     owner: 'TerryZH', repository: 'civium4codereview', pullNumber: 2, view: 'files',
   });
+  assert.deepEqual(plain(pullFromPath('/TerryZH/civium4codereview/pull/2/changes')), {
+    owner: 'TerryZH', repository: 'civium4codereview', pullNumber: 2, view: 'files',
+  });
   assert.equal(pullFromPath('/TerryZH/civium4codereview/pull/2/commits'), null);
 });
 

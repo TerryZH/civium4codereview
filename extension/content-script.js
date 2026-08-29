@@ -25,7 +25,7 @@ console.info(logPrefix, 'content script loaded', {
 });
 
 function repositoryFromLocation() {
-  const match = location.pathname.match(/^\/([^/]+)\/([^/]+)\/(?:pulls\/?|pull\/\d+(?:\/files)?\/?)$/);
+  const match = location.pathname.match(/^\/([^/]+)\/([^/]+)\/(?:pulls\/?|pull\/\d+(?:\/(?:changes|files))?\/?)$/);
   return match ? { owner: match[1], repository: match[2] } : null;
 }
 
@@ -316,7 +316,7 @@ function renderFindings() {
     if (reminder.action) {
       const link = document.createElement('a');
       link.className = 'civium-extension-reminder-link';
-      link.href = `/${pull.owner}/${pull.repository}/pull/${pull.pullNumber}/files`;
+      link.href = `/${pull.owner}/${pull.repository}/pull/${pull.pullNumber}/changes`;
       link.textContent = reminder.action;
       fallback.append(link);
     }

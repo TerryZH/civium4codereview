@@ -31,7 +31,7 @@ function reviewHistoryStorageKey(sessionName, repositoryKey) {
 }
 
 function pullFromPath(pathname) {
-  const match = pathname.match(/^\/([^/]+)\/([^/]+)\/pull\/(\d+)(\/files)?\/?$/);
+  const match = pathname.match(/^\/([^/]+)\/([^/]+)\/pull\/(\d+)(\/(?:changes|files))?\/?$/);
   return match
     ? {
         owner: match[1],
