@@ -15,18 +15,33 @@ export default function Home() {
         <div className="eyebrow"><span /> Systems for Code Review</div>
         <h1>Your reviews, prepared.<br />Your judgment, preserved.</h1>
         <p className="landing-lede">
-          This website is a demonstration of Civium Systems for Code Review.
+          Try Civium in the hosted demo or directly on GitHub with the Chrome extension.
         </p>
         <p className="landing-copy">
-          It previews how GitHub Pull Requests are intended to look and behave
-          after a future Civium extension is installed on the real GitHub site.
+          Both paths prepare line-level findings as drafts, keep them beside the
+          relevant code, and leave the decision to publish with the reviewer.
         </p>
-        <div className="landing-actions">
-          <Link className="primary-button" href="/pulls" prefetch={false}>
-            Enter demo <span aria-hidden="true">→</span>
-          </Link>
-          <span>No sign-up · No extension required</span>
-        </div>
+        <section className="demo-options" aria-label="Ways to try Civium">
+          <article className="demo-option">
+            <span className="option-label">Option 1</span>
+            <h2>Demo web page</h2>
+            <p>No install or sign-up. Review three fixture pull requests in a GitHub-style interface.</p>
+            <Link className="primary-button" href="/pulls" prefetch={false}>
+              Open web demo <span aria-hidden="true">→</span>
+            </Link>
+          </article>
+          <article className="demo-option">
+            <span className="option-label">Option 2</span>
+            <h2>Chrome extension</h2>
+            <p>Download and unzip. Open <code>chrome://extensions</code>, enable Developer mode, then load the extracted <code>extension</code> folder.</p>
+            <a
+              className="primary-button"
+              href="https://github.com/TerryZH/civium4codereview/raw/refs/heads/main/releases/civium-code-review-preview-0.5.8.zip"
+            >
+              Download extension <span aria-hidden="true">↓</span>
+            </a>
+          </article>
+        </section>
       </section>
 
       <aside className="landing-preview" aria-label="Preview of a Civium review finding">

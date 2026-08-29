@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, verify } from 'node:crypto';
 import test from 'node:test';
-import { createGithubAppJwt, publishGithubFinding } from '../lib/github-publish.ts';
+import {
+  createGithubAppJwt,
+  publishGithubFinding,
+  publishGithubFindingThroughHostedDemo,
+} from '../lib/github-publish.ts';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const privateKeyPem = privateKey.export({ type: 'pkcs1', format: 'pem' }).toString();
@@ -110,4 +114,32 @@ test('always posts valid findings and refuses stale findings', async () => {
     { kind: 'stale', currentHeadSha: 'new-head' },
   );
   assert.equal(createCalls, 1);
+});
+
+test('local development publishes through the configured hosted demo', async () => {
+  let request;
+  const result = await publishGithubFindingThroughHostedDemo(
+    finding,
+    'Amberbright Badgerbay',
+    async (url, init) => {
+      request = { url, init };
+      return Response.json({
+        comment_id: '88',
+        comment_url: 'https://github.com/TerryZH/civium4codereview/pull/2#discussion_r88',
+      });
+    },
+  );
+
+  assert.deepEqual(result, {
+    kind: 'published',
+    commentId: '88',
+    commentUrl: 'https://github.com/TerryZH/civium4codereview/pull/2#discussion_r88',
+  });
+  assert.equal(request.url, 'https://civium-code-review-demo.iutu-9524.chatgpt.site/api/extension/publish');
+  assert.deepEqual(JSON.parse(request.init.body), {
+    owner: 'TerryZH',
+    repository: 'civium4codereview',
+    ...finding,
+    reviewer_session: 'Amberbright Badgerbay',
+  });
 });

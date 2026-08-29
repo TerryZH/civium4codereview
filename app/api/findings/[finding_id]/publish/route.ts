@@ -5,7 +5,7 @@ import {
   releaseFindingPublish,
 } from '@/db';
 import { githubConfig } from '@/lib/github-config';
-import { publishGithubFinding } from '@/lib/github-publish';
+import { publishGithubFinding, publishGithubFindingThroughHostedDemo } from '@/lib/github-publish';
 import { isReviewerSessionName, reviewerSessionIdFromRequest } from '@/lib/reviewer-session';
 
 export async function POST(
@@ -30,11 +30,6 @@ export async function POST(
     return Response.json({ error: 'A valid reviewer session is required.' }, { status: 400 });
   }
 
-  const config = githubConfig();
-  if (!config) {
-    return Response.json({ error: 'GitHub publishing is not configured yet.' }, { status: 503 });
-  }
-
   const findingId = (await params).finding_id;
   const claim = await claimFindingForPublish(findingId, sessionId);
   if (claim.kind === 'not_found') {
@@ -45,7 +40,10 @@ export async function POST(
   }
 
   try {
-    const result = await publishGithubFinding(config, claim.finding, reviewerSession);
+    const config = githubConfig();
+    const result = config
+      ? await publishGithubFinding(config, claim.finding, reviewerSession)
+      : await publishGithubFindingThroughHostedDemo(claim.finding, reviewerSession);
     if (result.kind === 'stale' || result.kind === 'invalid') {
       await releaseFindingPublish(findingId, sessionId);
       return Response.json(

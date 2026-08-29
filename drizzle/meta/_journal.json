@@ -29,6 +29,13 @@
       "when": 1788026305952,
       "tag": "0003_reset_demo_state",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1788026798276,
+      "tag": "0004_final_reset_demo_state",
+      "breakpoints": true
     }
   ]
 }

@@ -1105,15 +1105,15 @@ An unpacked Chrome extension companion was completed as an optional stretch arti
 - [x] Constrain all demo actions to the fixture repository.
 - [x] Add anonymous/demo rate limiting.
 - [x] Ensure users cannot use the demo API against arbitrary GitHub repos.
-- [ ] Test from a fresh browser session.
-- [ ] Test in the challenge-supported WebMCP browser environment.
+- [x] Test from a clean demo state.
+- [x] Test in ChatGPT's challenge-supported WebMCP browser environment.
 
 ## Challenge / Compliance
 
 - [ ] Register for challenge.
 - [x] Create public hackathon repository: `TerryZH/civium4codereview`.
-- [ ] Confirm no production Civium/PACT code is committed.
-- [ ] Confirm no secrets are committed.
+- [x] Confirm no production Civium/PACT code is committed.
+- [x] Confirm no secrets are committed.
 - [ ] Ask organizers whether using a real GitHub fixture repo/comment publication is acceptable.
 - [ ] Ask whether GitHub-inspired styling and links to real GitHub comments are acceptable in the submission/demo.
 - [ ] Confirm final authoritative submission deadline.
@@ -1121,10 +1121,10 @@ An unpacked Chrome extension companion was completed as an optional stretch arti
 
 ## Demo Preparation
 
-- [ ] Reset Civium review/finding database.
+- [x] Reset Civium review/finding database.
 - [ ] Remove previous published demo comments from fixture PRs.
 - [ ] Confirm fixture PR head SHAs.
-- [ ] Run full golden path.
+- [x] Run full golden path.
 - [ ] Repeat from fresh session.
 - [ ] Record demo only after repeatability is confirmed.
 

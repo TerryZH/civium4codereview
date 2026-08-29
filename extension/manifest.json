@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Civium Code Review Preview",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "description": "Prepares draft findings on public GitHub pull requests.",
   "background": {
     "service_worker": "service-worker.js"
@@ -9,14 +9,6 @@
   "permissions": [
     "storage"
   ],
-  "optional_host_permissions": [
-    "http://*/*",
-    "https://*/*"
-  ],
-  "options_ui": {
-    "page": "options.html",
-    "open_in_tab": true
-  },
   "host_permissions": [
     "https://api.github.com/*",
     "https://civium-code-review-demo.iutu-9524.chatgpt.site/*"

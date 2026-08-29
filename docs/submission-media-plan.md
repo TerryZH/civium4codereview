@@ -68,3 +68,8 @@ Return to the Civium queue or landing page.
 - Confirm Dismiss creates no GitHub comment.
 - Confirm Approve creates a real inline comment and exposes its GitHub link.
 - Keep the final video public on YouTube and under three minutes.
+
+## Prepared stills
+
+- `docs/media/review-queue.png` — reviewed queue with visible result states.
+- `docs/media/inline-finding.png` — finding rendered beside the violating line.

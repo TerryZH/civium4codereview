@@ -90,6 +90,9 @@ test('extension ships with access to its default publishing service', () => {
 
   assert.ok(worker.includes(`defaultServiceUrl = '${origin}'`));
   assert.ok(manifest.host_permissions.includes(`${origin}/*`));
+  assert.ok(!worker.includes('civium-service-url'));
+  assert.equal(manifest.options_ui, undefined);
+  assert.equal(manifest.optional_host_permissions, undefined);
 });
 
 test('extension review finds snake_case declarations on added lines with correct new line numbers', () => {

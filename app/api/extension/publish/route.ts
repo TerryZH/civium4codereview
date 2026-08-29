@@ -29,14 +29,14 @@ export async function POST(request: Request) {
   }
 
   const config = githubConfig();
-  if (!config) return json({ error: 'GitHub publishing is not configured yet.' }, 503);
+  if (!config) return json({ error: 'Publishing is temporarily unavailable.' }, 503);
   if (
     typeof body.owner !== 'string'
     || typeof body.repository !== 'string'
     || body.owner.toLowerCase() !== config.owner.toLowerCase()
     || body.repository.toLowerCase() !== config.repository.toLowerCase()
   ) {
-    return json({ error: 'This repository is not configured for Civium publishing.' }, 403);
+    return json({ error: 'Publishing is not available for this repository.' }, 403);
   }
   if (!isReviewerSessionName(body.reviewer_session)) {
     return json({ error: 'A valid reviewer session is required.' }, 400);

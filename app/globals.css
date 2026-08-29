@@ -39,9 +39,13 @@ a { color: inherit; text-decoration: none; }
 .landing-content h1 { font-family: var(--serif); font-size: clamp(47px, 5.1vw, 78px); font-weight: 500; line-height: .99; letter-spacing: -.045em; margin: 24px 0 30px; }
 .landing-lede { font-size: 19px; line-height: 1.5; margin: 0 0 12px; max-width: 600px; }
 .landing-copy { color: var(--muted); font-size: 16px; line-height: 1.65; margin: 0; max-width: 610px; }
-.landing-actions { display: flex; align-items: center; gap: 22px; margin-top: 38px; }
-.landing-actions > span { color: var(--muted); font-size: 12px; }
-.primary-button { display: inline-flex; align-items: center; gap: 34px; background: var(--green); color: white; border-radius: 8px; padding: 14px 17px; font-size: 14px; font-weight: 680; box-shadow: 0 8px 24px rgba(31, 122, 79, .18); transition: transform .18s, background .18s; }
+.demo-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
+.demo-option { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.62); }
+.option-label { color: var(--green-dark); font-size: 9px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.demo-option h2 { margin: 5px 0 8px; font: 500 21px/1.15 var(--serif); }
+.demo-option p { flex: 1; margin: 0 0 16px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.demo-option code { padding: 1px 3px; border-radius: 3px; background: #e9ece9; color: var(--ink); font: 10px var(--font-geist-mono), monospace; }
+.primary-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--green); color: white; border-radius: 8px; padding: 12px 14px; font-size: 12px; font-weight: 680; box-shadow: 0 8px 24px rgba(31, 122, 79, .18); transition: transform .18s, background .18s; }
 .primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
 .primary-button:focus-visible { outline: 3px solid #91c7a9; outline-offset: 3px; }
 
@@ -75,7 +79,7 @@ a { color: inherit; text-decoration: none; }
   .landing-nav { height: 74px; }
   .landing-content { padding-top: 52px; }
   .landing-content h1 { font-size: 43px; }
-  .landing-actions { align-items: flex-start; flex-direction: column; }
+  .demo-options { grid-template-columns: 1fr; }
   .landing-preview { margin-left: -12px; margin-right: -12px; }
   .code-preview { padding: 18px 10px 24px; }
   .finding-preview { margin-left: 24px; }

@@ -4,7 +4,7 @@ This optional Manifest V3 companion adds Civium to public GitHub pull-request li
 
 ## Install locally
 
-1. Use this directory directly, or extract `releases/civium-code-review-preview-0.5.7.zip` from the repository root.
+1. Use this directory directly, or extract `releases/civium-code-review-preview-0.5.8.zip` from the repository root.
 2. Open `chrome://extensions`.
 3. Enable **Developer mode**.
 4. Choose **Load unpacked**.
@@ -13,7 +13,7 @@ This optional Manifest V3 companion adds Civium to public GitHub pull-request li
 
 ## Publishing
 
-Approve uses the deployed Civium demo automatically. Extension options can override the service URL for development.
+Approve always uses the deployed Civium demo. There is no service URL to configure.
 
 Approve sends the exact finding and persistent reviewer alias to the demo backend. The backend accepts only its configured repository, verifies the finding against the current patch, and publishes through the GitHub App.
 

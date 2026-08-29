@@ -5,7 +5,6 @@ importScripts('review.js');
 const logPrefix = '[Civium extension]';
 const githubSlug = /^[A-Za-z0-9_.-]+$/;
 const reviewerSessionPattern = /^[A-Za-z]{4,32} [A-Za-z]{4,32}$/;
-const serviceUrlStorageKey = 'civium-service-url';
 const defaultServiceUrl = 'https://civium-code-review-demo.iutu-9524.chatgpt.site';
 const githubHeaders = {
   Accept: 'application/vnd.github+json',
@@ -93,11 +92,8 @@ async function publishFinding(message, sender) {
   }
   const { repository, finding } = request;
 
-  const stored = await chrome.storage.local.get(serviceUrlStorageKey);
-  const serviceUrl = stored[serviceUrlStorageKey] || defaultServiceUrl;
-
   try {
-    const response = await fetch(`${serviceUrl}/api/extension/publish`, {
+    const response = await fetch(`${defaultServiceUrl}/api/extension/publish`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

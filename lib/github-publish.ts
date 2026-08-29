@@ -3,6 +3,7 @@ import { githubCommentBody } from './github-comment.ts';
 import { githubPatchHasFinding, type GithubPatchFile } from './github-patch-review.ts';
 
 const githubApiVersion = '2026-03-10';
+const hostedDemoPublishUrl = 'https://civium-code-review-demo.iutu-9524.chatgpt.site/api/extension/publish';
 
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -125,5 +126,37 @@ export async function publishGithubFinding(
     kind: 'published' as const,
     commentId: String(comment.id),
     commentUrl: comment.html_url,
+  };
+}
+
+export async function publishGithubFindingThroughHostedDemo(
+  finding: PublishableFinding,
+  reviewerSession: string,
+  fetcher: Fetcher = fetch,
+) {
+  const response = await fetcher(hostedDemoPublishUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      owner: 'TerryZH',
+      repository: 'civium4codereview',
+      ...finding,
+      reviewer_session: reviewerSession,
+    }),
+  });
+  const result = await response.json().catch(() => null) as {
+    comment_id?: unknown;
+    comment_url?: unknown;
+    error?: unknown;
+  } | null;
+  if (response.status === 409) return { kind: 'stale' as const };
+  if (response.status === 422) return { kind: 'invalid' as const };
+  if (!response.ok || typeof result?.comment_id !== 'string' || typeof result.comment_url !== 'string') {
+    throw new Error(typeof result?.error === 'string' ? result.error : 'Hosted publishing failed.');
+  }
+  return {
+    kind: 'published' as const,
+    commentId: result.comment_id,
+    commentUrl: result.comment_url,
   };
 }

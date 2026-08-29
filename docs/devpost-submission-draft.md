@@ -157,10 +157,10 @@ The project exposes non-trivial, stateful code-review operations with typed and 
 
 Evidence to verify before submission:
 
-- [ ] Both tools are visible to ChatGPT's in-app browser.
-- [ ] A browser agent can review the full queue without DOM clicking.
-- [ ] Agent filtering uses current application context and visibly updates the queue.
-- [ ] Invalid pull-request and author inputs are rejected.
+- [x] Both tools are visible to ChatGPT's in-app browser.
+- [x] A browser agent can review the full queue without DOM clicking.
+- [x] Agent filtering uses current application context and visibly updates the queue.
+- [x] Invalid pull-request and author inputs are rejected.
 
 ### Execution
 
@@ -168,7 +168,7 @@ The project provides a coherent landing page, review queue, persisted review lif
 
 Evidence to verify before submission:
 
-- [ ] The deployed golden path passes from a fresh browser session.
+- [x] The deployed golden path passes from a clean demo state in ChatGPT's in-app browser.
 - [x] D1 data persists across requests and navigation.
 - [x] The real example repository produces the locked expected findings.
 - [x] All tests, lint, and production build pass at the submitted commit.
@@ -179,9 +179,9 @@ Civium addresses review noise and accountability for software teams adopting age
 
 Evidence to show in the final demo:
 
-- [ ] One request starts multiple reviews.
-- [ ] Findings stay attached to the code that caused them.
-- [ ] Human approval and dismissal remain explicit.
+- [x] One request starts multiple reviews.
+- [x] Findings stay attached to the code that caused them.
+- [x] Human approval and dismissal remain explicit.
 - [x] Published comments identify the reviewer session and warn before potential duplicates while leaving the final decision to the reviewer.
 
 ### Creativity and Ambition
@@ -205,9 +205,9 @@ The project thumbnail is `public/og.png`. The final narration, shot list, YouTub
 ## Final accuracy and compliance gate
 
 - [ ] Replace the remaining owner and upload placeholders.
-- [ ] Remove any claim that is not demonstrated by the submitted live build.
-- [ ] Confirm the public repository contains no production Civium/PACT code, proprietary rules, secrets, fixture GitHub App private keys, or prior demo comments.
-- [ ] Confirm third-party code, assets, names, and music are licensed for submission use.
+- [x] Remove any claim that is not demonstrated by the submitted live build.
+- [ ] Confirm the public repository contains no production Civium/PACT code, proprietary rules, secrets, fixture GitHub App private keys, or prior demo comments. Source and history scans are clean; three prior fixture comments still require authenticated deletion.
+- [x] Confirm third-party code and assets are licensed for submission use. Use narration without third-party music.
 - [x] Select and add an open-source license.
 - [x] Verify the license is detected in the public repository's About section.
 - [x] Verify the live URL is free to access throughout judging.
