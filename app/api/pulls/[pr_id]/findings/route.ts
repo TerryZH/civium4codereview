@@ -11,12 +11,20 @@ export async function GET(
     return Response.json({ error: 'A valid reviewer session is required.' }, { status: 401 });
   }
   const prId = (await params).pr_id;
-  if (!getPullById(prId)) {
+  const pull = getPullById(prId);
+  if (!pull) {
     return Response.json({ error: 'Pull request not found.' }, { status: 404 });
   }
 
   const result = await getFindings(prId, sessionId);
-  if (!result) return Response.json({ error: 'Review not found.' }, { status: 404 });
+  if (!result) {
+    return Response.json({
+      pr_id: prId,
+      head_sha: pull.headSha,
+      review_status: 'idle',
+      findings: [],
+    });
+  }
 
   return Response.json({
     pr_id: result.review.pr_id,

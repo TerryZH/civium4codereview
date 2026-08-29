@@ -8,6 +8,9 @@ import {
 } from '../lib/review-state.ts';
 
 test('review state maps API results to visible list states', () => {
+  assert.deepEqual(reviewStateFrom('idle', 0), {
+    status: 'idle', pendingFindingCount: 0, approvedFindingCount: 0,
+  });
   assert.deepEqual(reviewStateFrom('complete', 0, 1), {
     status: 'complete', pendingFindingCount: 0, approvedFindingCount: 1,
   });

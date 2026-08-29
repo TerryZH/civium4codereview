@@ -9,6 +9,7 @@ export function reviewStateFrom(
   pendingFindingCount: number,
   approvedFindingCount = 0,
 ): ReviewState {
+  if (status === 'idle') return { status, pendingFindingCount: 0, approvedFindingCount: 0 };
   if (status === 'complete') return { status, pendingFindingCount, approvedFindingCount };
   if (status === 'failed') return { status, pendingFindingCount: 0, approvedFindingCount: 0 };
   return { status: 'reviewing', pendingFindingCount: 0, approvedFindingCount: 0 };

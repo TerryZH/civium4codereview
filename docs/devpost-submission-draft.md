@@ -1,6 +1,6 @@
 # Devpost Submission Draft — Civium Systems for Code Review
 
-Status: working draft prepared August 27, 2026. Do not paste into Devpost without a final accuracy pass against the deployed build.
+Status: final-copy draft updated August 29, 2026. Perform one last accuracy pass after the demo video is uploaded.
 
 Official challenge links:
 
@@ -13,11 +13,11 @@ Official challenge links:
 The submission deadline is **September 3, 2026 at 4:00 PM EDT** (1:00 PM PT).
 
 - [ ] Join the challenge and create the Devpost submission.
-- [ ] Provide a working live URL that judges can open in ChatGPT's in-app browser or Chrome 149+ with WebMCP enabled.
-- [ ] Provide an English project description covering the WebMCP fit, user experience, human-agent collaboration, and implementation.
-- [ ] Provide a public GitHub, GitLab, or Bitbucket repository.
-- [ ] Add an open-source license that is visible at the top of the public repository page.
-- [ ] Ensure the repository contains all source, assets, setup instructions, and testing instructions needed to evaluate the project.
+- [x] Provide a working live URL that judges can open in ChatGPT's in-app browser or Chrome 149+ with WebMCP enabled.
+- [x] Provide an English project description covering the WebMCP fit, user experience, human-agent collaboration, and implementation.
+- [x] Provide a public GitHub, GitLab, or Bitbucket repository.
+- [x] Add an open-source license that is visible at the top of the public repository page.
+- [x] Ensure the repository contains all source, assets, setup instructions, and testing instructions needed to evaluate the project.
 - [ ] Provide a public YouTube demo with audio, shorter than three minutes.
 - [ ] Keep the submitted Devpost page, repository, and live deployment unchanged after the deadline and throughout judging.
 
@@ -62,6 +62,8 @@ The reviewer sees each result in the normal review flow. Clean pull requests are
 The demo uses one intentionally narrow, deterministic rule: it finds snake_case variable declarations on changed JavaScript and TypeScript lines. That keeps the result repeatable and the promise honest. The point of this project is not to pretend we built a complete review engine in ten days. It is to show a better way for people and agents to review code together.
 
 In the final submission build, approving a pending finding will publish a real inline comment to a dedicated example GitHub repository. Before posting, the client will warn when an equivalent comment may already exist and let the reviewer decide whether to continue. Publication will preserve reviewer-session attribution and refuse to publish a finding if the pull request has changed since it was reviewed.
+
+An optional unpacked Chrome extension companion demonstrates the same draft-first review flow directly on GitHub's Files changed page. Judges do not need to install it: the hosted WebMCP application contains the complete canonical experience.
 
 > Final accuracy gate: the preceding publication paragraph must remain only if the deployed build completes and verifies the real GitHub flow. Otherwise replace it with an explicit limitation.
 
@@ -112,7 +114,7 @@ The on-page Civium Companion is a deterministic demo stand-in for intent selecti
 
 The hardest design question was not how to make the agent do more. It was deciding where the agent should stop. Civium needs to save reviewers time without silently speaking on their behalf.
 
-That led to a strict boundary: the agent may organize and prepare the review, but publication belongs to the person. We also kept the demo honest. The rule is intentionally small, API inputs are constrained, and GitHub publication stays disabled until the real integration is working.
+That led to a strict boundary: the agent may organize and prepare the review, but publication belongs to the person. We also kept the demo honest. The rule is intentionally small, API inputs are constrained, and GitHub publication is limited to verified findings on three frozen fixture pull requests.
 
 #### Accomplishments
 
@@ -190,27 +192,19 @@ The central idea is a shared review surface: the agent orchestrates work through
 
 - Live application: `https://civium-code-review-demo.iutu-9524.chatgpt.site`
 - Public source repository: `https://github.com/TerryZH/civium4codereview`
-- YouTube demo: `[DEFERRED UNTIL REAL GITHUB EXAMPLE IS RUNNING]`
+- YouTube demo: `[UPLOAD REQUIRED]`
 - Repository license: `MIT`
 - Entrant or team name: `[OWNER INPUT REQUIRED]`
 - Team members: `[OWNER INPUT REQUIRED]`
 - Testing credentials: `None expected`
 
-## Deferred media
+## Submission media
 
-Do not create or capture these until the full deployed golden path is stable:
-
-- project thumbnail or cover image;
-- screenshot gallery;
-- demo recording;
-- YouTube title, description, or upload;
-- video script or shot list.
-
-Prepare them only after the complete golden path has passed twice from fresh sessions.
+The project thumbnail is `public/og.png`. The final narration, shot list, YouTube metadata, and capture checklist are prepared in `docs/submission-media-plan.md`. Record and upload only after the two clean golden-path rehearsals pass.
 
 ## Final accuracy and compliance gate
 
-- [ ] Replace every `[PENDING]`, `[DEFERRED]`, and `[FINAL BUILD ONLY]` marker.
+- [ ] Replace the remaining owner and upload placeholders.
 - [ ] Remove any claim that is not demonstrated by the submitted live build.
 - [ ] Confirm the public repository contains no production Civium/PACT code, proprietary rules, secrets, fixture GitHub App private keys, or prior demo comments.
 - [ ] Confirm third-party code, assets, names, and music are licensed for submission use.

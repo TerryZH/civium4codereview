@@ -13,6 +13,7 @@ export type DetailState = {
 };
 
 export function detailStateFrom(reviewStatus: string, findings: StoredFinding[]): DetailState {
+  if (reviewStatus === 'idle') return { kind: 'idle', findings: [] };
   if (reviewStatus === 'failed') return { kind: 'failed', findings: [] };
   if (reviewStatus === 'complete') return { kind: 'ready', findings };
   return { kind: 'reviewing', findings: [] };

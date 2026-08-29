@@ -1036,11 +1036,7 @@ That is the entire hackathon product.
 
 The following are now explicitly out of scope:
 
-- Browser extension.
-- Injecting into github.com.
-- Chrome Web Store packaging.
-- GitHub DOM integration.
-- GitHub SPA-navigation handling.
+- Chrome Web Store distribution.
 - Real-user repository onboarding.
 - User GitHub OAuth.
 - Multi-repository support.
@@ -1056,6 +1052,8 @@ The following are now explicitly out of scope:
 - Webhooks.
 - Background review.
 - Agent orchestration beyond WebMCP invoking the review tool.
+
+An unpacked Chrome extension companion was completed as an optional stretch artifact. It is not required for the hosted WebMCP judge path.
 
 ---
 

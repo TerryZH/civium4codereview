@@ -4,6 +4,7 @@ import { detailStateFrom, visibleFindingsForPath } from '../lib/finding-view.ts'
 
 test('detail state maps persisted review states', () => {
   const findings = [{ id: 'a', path: 'demo.ts', line: 1, message: 'finding', status: 'pending' }];
+  assert.deepEqual(detailStateFrom('idle', findings), { kind: 'idle', findings: [] });
   assert.deepEqual(detailStateFrom('running', findings), { kind: 'reviewing', findings: [] });
   assert.deepEqual(detailStateFrom('failed', findings), { kind: 'failed', findings: [] });
   assert.deepEqual(detailStateFrom('complete', findings), { kind: 'ready', findings });

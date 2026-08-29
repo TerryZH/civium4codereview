@@ -1,14 +1,15 @@
-# Civium Chrome Extension Preview
+# Civium Chrome Extension Companion
 
-This unpacked Manifest V3 extension adds the Civium Companion to public GitHub pull-request lists and prepares draft findings for pull requests. Conversation pages show a reminder linking to **Files changed**, where finding cards appear directly beside the affected lines. It is experimental and is not yet claimed by the demo website or submission materials.
+This optional Manifest V3 companion adds Civium to public GitHub pull-request lists and prepares draft findings for pull requests. Conversation pages show a reminder linking to **Files changed**, where finding cards appear directly beside the affected lines. The hosted WebMCP demo remains the canonical judge path; this package previews the future GitHub-native experience.
 
 ## Install locally
 
-1. Open `chrome://extensions`.
-2. Enable **Developer mode**.
-3. Choose **Load unpacked**.
-4. Select this `extension` directory.
-5. Open a public GitHub repository's pull-request list to use the Companion, or open a pull request to inspect its draft findings.
+1. Use this directory directly, or extract `releases/civium-code-review-preview-0.5.7.zip` from the repository root.
+2. Open `chrome://extensions`.
+3. Enable **Developer mode**.
+4. Choose **Load unpacked**.
+5. Select the extracted `extension` directory.
+6. Open a public GitHub repository's pull-request list to use the Companion, or open a pull request to inspect its draft findings.
 
 ## Publishing
 
@@ -27,6 +28,6 @@ Approve sends the exact finding and persistent reviewer alias to the demo backen
 - a persistent anonymous reviewer session with review history scoped by session and repository;
 - local draft rendering and dismissal;
 - GitHub App publication through the configured Civium demo backend;
-- no user GitHub authentication, WebMCP registration, or Chrome Web Store packaging.
+- no user GitHub authentication, WebMCP registration, or Chrome Web Store distribution.
 
 The service worker performs the cross-origin GitHub API request because content scripts remain subject to the page's same-origin policy. All GitHub-derived text is inserted with DOM APIs and `textContent`; it is never interpreted as HTML.

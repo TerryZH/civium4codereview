@@ -34,7 +34,7 @@ The detail-page Approve action checks for a potential duplicate, leaves the deci
 
 ## Remaining work
 
-Final work is limited to resetting the demo database, rehearsing the complete browser-agent golden path twice from fresh sessions, and preparing the submission media.
+The product is feature-complete. Remaining work is submission-only: record and upload the demo video, fill the entrant details, submit on Devpost, and freeze the submitted repository and deployment during judging.
 
 ## GitHub publication configuration
 
@@ -50,9 +50,9 @@ GITHUB_REPOSITORY_NAME
 
 Keep the private key in deployment secrets or an ignored local environment file. Do not commit it.
 
-## Experimental Chrome extension
+## Optional Chrome extension
 
-The unpacked Manifest V3 preview in [`extension/`](extension/) reviews the first 100 changed files on public GitHub pull requests, remembers results by reviewer session, renders draft findings on Files Changed pages, and can publish verified findings through this demo's GitHub App endpoint. It is intentionally not surfaced or claimed by the website entry page yet. See [`extension/README.md`](extension/README.md) for local installation and setup.
+The Manifest V3 companion preview in [`extension/`](extension/) reviews the first 100 changed files on public GitHub pull requests, remembers results by reviewer session, renders draft findings on Files Changed pages, and can publish verified findings through this demo's GitHub App endpoint. It demonstrates how the same draft-first workflow can live on GitHub, but it is optional: the hosted WebMCP site remains the canonical judge path. See [`extension/README.md`](extension/README.md) for local installation.
 
 ## Run locally
 
@@ -60,6 +60,16 @@ The unpacked Manifest V3 preview in [`extension/`](extension/) reviews the first
 pnpm install
 pnpm dev
 ```
+
+Validate the project with:
+
+```bash
+pnpm test
+pnpm lint
+pnpm build
+```
+
+The deployed golden path and submission instructions are in [`docs/devpost-submission-draft.md`](docs/devpost-submission-draft.md). The recording script and shot list are in [`docs/submission-media-plan.md`](docs/submission-media-plan.md).
 
 The source plan is preserved in [`docs/civium-code-review-webmcp-demo-only-plan-v2.md`](docs/civium-code-review-webmcp-demo-only-plan-v2.md).
 
