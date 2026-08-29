@@ -15,6 +15,13 @@
       "when": 1788015291747,
       "tag": "0001_steady_lady_vermin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1788020235776,
+      "tag": "0002_sudden_gamora",
+      "breakpoints": true
     }
   ]
 }

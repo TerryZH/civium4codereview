@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { requestNextAction, type PullRequestFilter } from '@/lib/companion-agent';
+import { reviewerSessionHeaders } from '@/lib/reviewer-session';
 import {
   reviewNeedsAction,
   reviewStateFrom,
@@ -40,7 +41,10 @@ function modelContext() {
 
 async function loadReviewState(pullNumber: number): Promise<ReviewState> {
   try {
-    const response = await fetch('/api/pulls/pr_' + pullNumber + '/findings', { cache: 'no-store' });
+    const response = await fetch('/api/pulls/pr_' + pullNumber + '/findings', {
+      cache: 'no-store',
+      headers: reviewerSessionHeaders(),
+    });
     if (response.status === 404) {
       return { status: 'idle', pendingFindingCount: 0, approvedFindingCount: 0 };
     }
@@ -120,7 +124,7 @@ export default function PullRequests() {
     try {
       const response = await fetch('/api/reviews', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...reviewerSessionHeaders() },
         body: JSON.stringify({ pull_number: pullNumber }),
       });
       if (!response.ok) throw new Error('Review request failed');

@@ -4,6 +4,7 @@ export const reviewProjects = sqliteTable(
   'review_projects',
   {
     id: text().primaryKey(),
+    sessionId: text('session_id'),
     repositoryId: text('repository_id').notNull(),
     prId: text('pr_id').notNull(),
     pullNumber: integer('pull_number').notNull(),
@@ -14,12 +15,13 @@ export const reviewProjects = sqliteTable(
     updatedAt: text('updated_at').notNull(),
   },
   (table) => [
-    uniqueIndex('idx_reviews_repository_pull_head').on(
+    uniqueIndex('idx_reviews_session_repository_pull_head').on(
+      table.sessionId,
       table.repositoryId,
       table.pullNumber,
       table.headSha,
     ),
-    index('idx_reviews_pr_created').on(table.prId, table.createdAt),
+    index('idx_reviews_session_pr_created').on(table.sessionId, table.prId, table.createdAt),
   ],
 );
 

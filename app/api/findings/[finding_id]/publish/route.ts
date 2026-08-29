@@ -6,7 +6,7 @@ import {
 } from '@/db';
 import { githubConfig } from '@/lib/github-config';
 import { publishGithubFinding } from '@/lib/github-publish';
-import { isReviewerSessionName } from '@/lib/reviewer-session';
+import { isReviewerSessionName, reviewerSessionIdFromRequest } from '@/lib/reviewer-session';
 
 export async function POST(
   request: Request,
@@ -14,6 +14,10 @@ export async function POST(
 ) {
   const limited = await enforceRateLimit(request, 'publish', 10, 900);
   if (limited) return limited;
+  const sessionId = reviewerSessionIdFromRequest(request);
+  if (!sessionId) {
+    return Response.json({ error: 'A valid reviewer session is required.' }, { status: 401 });
+  }
 
   let body: unknown;
   try {
@@ -32,7 +36,7 @@ export async function POST(
   }
 
   const findingId = (await params).finding_id;
-  const claim = await claimFindingForPublish(findingId);
+  const claim = await claimFindingForPublish(findingId, sessionId);
   if (claim.kind === 'not_found') {
     return Response.json({ error: 'Finding not found.' }, { status: 404 });
   }
@@ -43,17 +47,17 @@ export async function POST(
   try {
     const result = await publishGithubFinding(config, claim.finding, reviewerSession);
     if (result.kind === 'stale' || result.kind === 'invalid') {
-      await releaseFindingPublish(findingId);
+      await releaseFindingPublish(findingId, sessionId);
       return Response.json(
         { error: 'This finding is no longer present in the pull request. Review it again before publishing.' },
         { status: 409 },
       );
     }
-    const finding = await completeFindingPublish(findingId, result.commentId, result.commentUrl);
+    const finding = await completeFindingPublish(findingId, sessionId, result.commentId, result.commentUrl);
     if (!finding) throw new Error('The finding publication state changed unexpectedly.');
     return Response.json({ finding, publication: result.kind });
   } catch (error) {
-    await releaseFindingPublish(findingId);
+    await releaseFindingPublish(findingId, sessionId);
     console.error('GitHub publication failed.', error);
     return Response.json({ error: 'GitHub could not publish this finding.' }, { status: 502 });
   }

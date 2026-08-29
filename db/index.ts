@@ -10,6 +10,7 @@ import {
 
 export type ReviewProject = {
   id: string;
+  session_id: string | null;
   repository_id: string;
   pr_id: string;
   pull_number: number;
@@ -42,6 +43,11 @@ export type Finding = {
 const repositoryId = 'repo_demo';
 let ready: Promise<void> | undefined;
 
+export function publicReview({ session_id: sessionId, ...review }: ReviewProject) {
+  void sessionId;
+  return review;
+}
+
 function database() {
   if (!env.DB) throw new Error('Cloudflare D1 binding `DB` is unavailable.');
   return env.DB;
@@ -52,6 +58,7 @@ export function ensureDatabase() {
   ready ??= db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS review_projects (
       id TEXT PRIMARY KEY NOT NULL,
+      session_id TEXT,
       repository_id TEXT NOT NULL,
       pr_id TEXT NOT NULL,
       pull_number INTEGER NOT NULL,
@@ -61,10 +68,10 @@ export function ensureDatabase() {
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     )`),
-    db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_reviews_repository_pull_head
-      ON review_projects (repository_id, pull_number, head_sha)`),
-    db.prepare(`CREATE INDEX IF NOT EXISTS idx_reviews_pr_created
-      ON review_projects (pr_id, created_at)`),
+    db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_reviews_session_repository_pull_head
+      ON review_projects (session_id, repository_id, pull_number, head_sha)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS idx_reviews_session_pr_created
+      ON review_projects (session_id, pr_id, created_at)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS findings (
       id TEXT PRIMARY KEY NOT NULL,
       review_id TEXT NOT NULL REFERENCES review_projects(id) ON DELETE CASCADE,
@@ -119,15 +126,15 @@ export async function enforceRateLimit(
   return row && row.count > limit ? rateLimitResponse(limit, resetAt, headers) : null;
 }
 
-export async function getReview(reviewId: string) {
+export async function getReview(reviewId: string, sessionId: string) {
   await ensureDatabase();
   return database()
-    .prepare('SELECT * FROM review_projects WHERE id = ?')
-    .bind(reviewId)
+    .prepare('SELECT * FROM review_projects WHERE id = ? AND session_id = ?')
+    .bind(reviewId, sessionId)
     .first<ReviewProject>();
 }
 
-export async function startReview(pullNumber: number) {
+export async function startReview(pullNumber: number, sessionId: string) {
   const pull = getPull(pullNumber);
   if (!pull) return null;
   await ensureDatabase();
@@ -136,8 +143,8 @@ export async function startReview(pullNumber: number) {
   const prId = `pr_${pull.number}`;
   const existing = await db
     .prepare(`SELECT * FROM review_projects
-      WHERE repository_id = ? AND pull_number = ? AND head_sha = ? LIMIT 1`)
-    .bind(repositoryId, pull.number, pull.headSha)
+      WHERE session_id = ? AND repository_id = ? AND pull_number = ? AND head_sha = ? LIMIT 1`)
+    .bind(sessionId, repositoryId, pull.number, pull.headSha)
     .first<ReviewProject>();
   if (existing) return existing;
 
@@ -145,16 +152,16 @@ export async function startReview(pullNumber: number) {
   const now = new Date().toISOString();
   const inserted = await db
     .prepare(`INSERT OR IGNORE INTO review_projects
-      (id, repository_id, pr_id, pull_number, head_sha, status, finding_count, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, 'queued', 0, ?, ?)`)
-    .bind(reviewId, repositoryId, prId, pull.number, pull.headSha, now, now)
+      (id, session_id, repository_id, pr_id, pull_number, head_sha, status, finding_count, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, 'queued', 0, ?, ?)`)
+    .bind(reviewId, sessionId, repositoryId, prId, pull.number, pull.headSha, now, now)
     .run();
 
   if (!inserted.meta.changes) {
     return db
       .prepare(`SELECT * FROM review_projects
-        WHERE repository_id = ? AND pull_number = ? AND head_sha = ? LIMIT 1`)
-      .bind(repositoryId, pull.number, pull.headSha)
+        WHERE session_id = ? AND repository_id = ? AND pull_number = ? AND head_sha = ? LIMIT 1`)
+      .bind(sessionId, repositoryId, pull.number, pull.headSha)
       .first<ReviewProject>();
   }
 
@@ -197,15 +204,16 @@ export async function startReview(pullNumber: number) {
     throw error;
   }
 
-  return getReview(reviewId);
+  return getReview(reviewId, sessionId);
 }
 
-export async function getFindings(prId: string) {
+export async function getFindings(prId: string, sessionId: string) {
   await ensureDatabase();
   const db = database();
   const review = await db
-    .prepare('SELECT * FROM review_projects WHERE pr_id = ? ORDER BY created_at DESC LIMIT 1')
-    .bind(prId)
+    .prepare(`SELECT * FROM review_projects
+      WHERE pr_id = ? AND session_id = ? ORDER BY created_at DESC LIMIT 1`)
+    .bind(prId, sessionId)
     .first<ReviewProject>();
   if (!review) return null;
 
@@ -216,16 +224,20 @@ export async function getFindings(prId: string) {
   return { review, findings: results };
 }
 
-export async function dismissFinding(findingId: string) {
+export async function dismissFinding(findingId: string, sessionId: string) {
   await ensureDatabase();
   const db = database();
   const updated = await db
-    .prepare("UPDATE findings SET status = 'dismissed', updated_at = ? WHERE id = ? AND status = 'pending'")
-    .bind(new Date().toISOString(), findingId)
+    .prepare(`UPDATE findings SET status = 'dismissed', updated_at = ?
+      WHERE id = ? AND status = 'pending'
+      AND review_id IN (SELECT id FROM review_projects WHERE session_id = ?)`)
+    .bind(new Date().toISOString(), findingId, sessionId)
     .run();
   const finding = await db
-    .prepare('SELECT * FROM findings WHERE id = ?')
-    .bind(findingId)
+    .prepare(`SELECT findings.* FROM findings
+      JOIN review_projects ON review_projects.id = findings.review_id
+      WHERE findings.id = ? AND review_projects.session_id = ?`)
+    .bind(findingId, sessionId)
     .first<Finding>();
 
   if (!finding) return { kind: 'not_found' as const };
@@ -233,16 +245,20 @@ export async function dismissFinding(findingId: string) {
   return { kind: 'dismissed' as const, finding };
 }
 
-export async function claimFindingForPublish(findingId: string) {
+export async function claimFindingForPublish(findingId: string, sessionId: string) {
   await ensureDatabase();
   const db = database();
   const updated = await db
-    .prepare("UPDATE findings SET status = 'publishing', updated_at = ? WHERE id = ? AND status = 'pending'")
-    .bind(new Date().toISOString(), findingId)
+    .prepare(`UPDATE findings SET status = 'publishing', updated_at = ?
+      WHERE id = ? AND status = 'pending'
+      AND review_id IN (SELECT id FROM review_projects WHERE session_id = ?)`)
+    .bind(new Date().toISOString(), findingId, sessionId)
     .run();
   const finding = await db
-    .prepare('SELECT * FROM findings WHERE id = ?')
-    .bind(findingId)
+    .prepare(`SELECT findings.* FROM findings
+      JOIN review_projects ON review_projects.id = findings.review_id
+      WHERE findings.id = ? AND review_projects.session_id = ?`)
+    .bind(findingId, sessionId)
     .first<Finding>();
 
   if (!finding) return { kind: 'not_found' as const };
@@ -250,16 +266,19 @@ export async function claimFindingForPublish(findingId: string) {
   return { kind: 'claimed' as const, finding };
 }
 
-export async function releaseFindingPublish(findingId: string) {
+export async function releaseFindingPublish(findingId: string, sessionId: string) {
   await ensureDatabase();
   await database()
-    .prepare("UPDATE findings SET status = 'pending', updated_at = ? WHERE id = ? AND status = 'publishing'")
-    .bind(new Date().toISOString(), findingId)
+    .prepare(`UPDATE findings SET status = 'pending', updated_at = ?
+      WHERE id = ? AND status = 'publishing'
+      AND review_id IN (SELECT id FROM review_projects WHERE session_id = ?)`)
+    .bind(new Date().toISOString(), findingId, sessionId)
     .run();
 }
 
 export async function completeFindingPublish(
   findingId: string,
+  sessionId: string,
   githubCommentId: string,
   githubCommentUrl: string,
 ) {
@@ -268,13 +287,16 @@ export async function completeFindingPublish(
   const updated = await db
     .prepare(`UPDATE findings
       SET status = 'published', github_comment_id = ?, github_comment_url = ?, updated_at = ?
-      WHERE id = ? AND status = 'publishing'`)
-    .bind(githubCommentId, githubCommentUrl, new Date().toISOString(), findingId)
+      WHERE id = ? AND status = 'publishing'
+      AND review_id IN (SELECT id FROM review_projects WHERE session_id = ?)`)
+    .bind(githubCommentId, githubCommentUrl, new Date().toISOString(), findingId, sessionId)
     .run();
   if (!updated.meta.changes) return null;
   return db
-    .prepare('SELECT * FROM findings WHERE id = ?')
-    .bind(findingId)
+    .prepare(`SELECT findings.* FROM findings
+      JOIN review_projects ON review_projects.id = findings.review_id
+      WHERE findings.id = ? AND review_projects.session_id = ?`)
+    .bind(findingId, sessionId)
     .first<Finding>();
 }
 

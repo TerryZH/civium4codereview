@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { FixturePull } from '../data';
 import { detailStateFrom, visibleFindingsForPath, type DetailState, type StoredFinding } from '@/lib/finding-view';
-import { getReviewerSessionName } from '@/lib/reviewer-session';
+import { getReviewerSessionName, reviewerSessionHeaders } from '@/lib/reviewer-session';
 
 function FindingMessage({ message }: { message: string }) {
   const [before, name, after] = message.split(String.fromCharCode(96));
@@ -14,7 +14,10 @@ function FindingMessage({ message }: { message: string }) {
 }
 
 async function loadDetailState(pullNumber: number): Promise<DetailState> {
-  const response = await fetch('/api/pulls/pr_' + pullNumber + '/findings', { cache: 'no-store' });
+  const response = await fetch('/api/pulls/pr_' + pullNumber + '/findings', {
+    cache: 'no-store',
+    headers: reviewerSessionHeaders(),
+  });
   if (response.status === 404) return { kind: 'idle', findings: [] };
   if (!response.ok) throw new Error('Finding request failed');
   const result = await response.json() as {
@@ -57,7 +60,7 @@ export default function PullDetail({ pull }: { pull: FixturePull }) {
     try {
       const response = await fetch('/api/reviews', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...reviewerSessionHeaders() },
         body: JSON.stringify({ pull_number: pull.number }),
       });
       if (!response.ok) throw new Error('Review request failed');
@@ -71,7 +74,10 @@ export default function PullDetail({ pull }: { pull: FixturePull }) {
     setDismissing(findingId);
     setDismissError(null);
     try {
-      const response = await fetch('/api/findings/' + findingId + '/dismiss', { method: 'POST' });
+      const response = await fetch('/api/findings/' + findingId + '/dismiss', {
+        method: 'POST',
+        headers: reviewerSessionHeaders(),
+      });
       if (!response.ok) throw new Error('Dismiss request failed');
       const dismissed = await response.json() as StoredFinding;
       setState((current) => ({
@@ -96,7 +102,7 @@ export default function PullDetail({ pull }: { pull: FixturePull }) {
     try {
       const response = await fetch('/api/findings/' + findingId + '/publish', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...reviewerSessionHeaders() },
         body: JSON.stringify({ reviewer_session: getReviewerSessionName() }),
       });
       const result = await response.json() as { error?: string; finding?: StoredFinding };

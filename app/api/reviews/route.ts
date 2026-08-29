@@ -1,8 +1,13 @@
-import { enforceRateLimit, isFixturePullNumber, startReview } from '@/db';
+import { enforceRateLimit, isFixturePullNumber, publicReview, startReview } from '@/db';
+import { reviewerSessionIdFromRequest } from '@/lib/reviewer-session';
 
 export async function POST(request: Request) {
   const limited = await enforceRateLimit(request, 'review', 30, 60);
   if (limited) return limited;
+  const sessionId = reviewerSessionIdFromRequest(request);
+  if (!sessionId) {
+    return Response.json({ error: 'A valid reviewer session is required.' }, { status: 401 });
+  }
 
   let body: unknown;
   try {
@@ -19,6 +24,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const review = await startReview(pullNumber);
-  return Response.json(review, { status: 201 });
+  const review = await startReview(pullNumber, sessionId);
+  return Response.json(publicReview(review!), { status: 201 });
 }

@@ -19,6 +19,8 @@ const secondEnds = [
 ] as const;
 
 export const reviewerSessionStorageKey = 'civium-reviewer-session';
+export const reviewerSessionIdStorageKey = 'civium-reviewer-session-id';
+export const reviewerSessionIdHeader = 'x-civium-reviewer-session';
 
 export function reviewerSessionName(bytes: Uint8Array) {
   if (bytes.length < 4) throw new Error('Four random bytes are required.');
@@ -27,6 +29,16 @@ export function reviewerSessionName(bytes: Uint8Array) {
 
 export function isReviewerSessionName(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Za-z]{4,32} [A-Za-z]{4,32}$/.test(value);
+}
+
+export function isReviewerSessionId(value: unknown): value is string {
+  return typeof value === 'string'
+    && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+export function reviewerSessionIdFromRequest(request: Request) {
+  const sessionId = request.headers.get(reviewerSessionIdHeader);
+  return isReviewerSessionId(sessionId) ? sessionId : null;
 }
 
 export function getReviewerSessionName() {
@@ -40,4 +52,21 @@ export function getReviewerSessionName() {
   const name = reviewerSessionName(crypto.getRandomValues(new Uint8Array(4)));
   localStorage.setItem(reviewerSessionStorageKey, name);
   return name;
+}
+
+export function getReviewerSessionId() {
+  const existing = localStorage.getItem(reviewerSessionIdStorageKey)
+    ?? sessionStorage.getItem(reviewerSessionIdStorageKey);
+  if (isReviewerSessionId(existing)) {
+    localStorage.setItem(reviewerSessionIdStorageKey, existing);
+    return existing;
+  }
+
+  const sessionId = crypto.randomUUID();
+  localStorage.setItem(reviewerSessionIdStorageKey, sessionId);
+  return sessionId;
+}
+
+export function reviewerSessionHeaders() {
+  return { [reviewerSessionIdHeader]: getReviewerSessionId() };
 }
