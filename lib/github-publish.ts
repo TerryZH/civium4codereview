@@ -87,21 +87,25 @@ export async function publishGithubFinding(
     },
   );
   const baseUrl = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repository)}`;
-  const [pull, files] = await Promise.all([
+  const path = finding.path.split('/');
+  if (path.some((part) => !part || part === '.' || part === '..')) return { kind: 'invalid' as const };
+  const [pull, file] = await Promise.all([
     githubJson<{ head: { sha: string } }>(
       fetcher,
       `${baseUrl}/pulls/${finding.pull_number}`,
       installation.token,
     ),
-    githubJson<GithubPatchFile[]>(
-      fetcher,
-      `${baseUrl}/pulls/${finding.pull_number}/files?per_page=100`,
-      installation.token,
+    fetcher(
+      `https://raw.githubusercontent.com/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repository)}/${finding.head_sha}/${path.map(encodeURIComponent).join('/')}`,
+      { headers: { 'User-Agent': 'civium-code-review-demo' } },
     ),
   ]);
   if (pull.head.sha !== finding.head_sha) {
     return { kind: 'stale' as const, currentHeadSha: pull.head.sha };
   }
+  if (!file.ok) throw new Error(`GitHub file request failed (${file.status}).`);
+  const line = (await file.text()).split('\n')[finding.line - 1];
+  const files: GithubPatchFile[] = [{ filename: finding.path, patch: `@@ -0,0 +${finding.line},1 @@\n+${line ?? ''}` }];
   if (!githubPatchHasFinding(files, finding)) return { kind: 'invalid' as const };
 
   const candidate = {

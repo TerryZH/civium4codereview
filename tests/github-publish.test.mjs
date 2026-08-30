@@ -24,10 +24,7 @@ const finding = {
   side: 'RIGHT',
   message: 'Variable `user_id` uses snake_case.',
 };
-const files = [{
-  filename: finding.path,
-  patch: '@@ -35,0 +36,1 @@\n+const user_id = readUser();',
-}];
+const source = `${'\n'.repeat(35)}const user_id = readUser();\n`;
 
 test('GitHub App JWT contains the required claims and a valid RS256 signature', () => {
   const now = Date.UTC(2026, 7, 28, 12);
@@ -51,7 +48,7 @@ test('publishes a current finding with the reviewer session attached', async () 
     requests.push({ url, init });
     if (url.includes('/access_tokens')) return Response.json({ token: 'installation-token' });
     if (url.endsWith('/pulls/102')) return Response.json({ head: { sha: finding.head_sha } });
-    if (url.endsWith('/pulls/102/files?per_page=100')) return Response.json(files);
+    if (url.startsWith('https://raw.githubusercontent.com/')) return new Response(source);
     if (url.endsWith('/pulls/102/comments?per_page=100')) return Response.json([]);
     if (url.endsWith('/pulls/102/comments')) {
       return Response.json({ id: 77, html_url: 'https://github.com/civium/code-review-demo/pull/102#discussion_r77' });
@@ -78,12 +75,12 @@ test('publishes a current finding with the reviewer session attached', async () 
 
 test('always posts valid findings and refuses stale findings', async () => {
   let currentHead = finding.head_sha;
-  let currentFiles = files;
+  let currentSource = source;
   let createCalls = 0;
   const fetcher = async (url, init = {}) => {
     if (url.includes('/access_tokens')) return Response.json({ token: 'installation-token' });
     if (url.endsWith('/pulls/102')) return Response.json({ head: { sha: currentHead } });
-    if (url.endsWith('/pulls/102/files?per_page=100')) return Response.json(currentFiles);
+    if (url.startsWith('https://raw.githubusercontent.com/')) return new Response(currentSource);
     if (url.endsWith('/pulls/102/comments') && init.method === 'POST') {
       createCalls += 1;
       return Response.json({
@@ -102,16 +99,20 @@ test('always posts valid findings and refuses stale findings', async () => {
       commentUrl: 'https://github.com/civium/code-review-demo/pull/102#discussion_r77',
     },
   );
-  currentFiles = [];
+  currentSource = '';
   assert.deepEqual(
     await publishGithubFinding(config, finding, 'Amberbright Badgerbay', fetcher),
     { kind: 'invalid' },
   );
-  currentFiles = files;
+  currentSource = source;
   currentHead = 'new-head';
   assert.deepEqual(
     await publishGithubFinding(config, finding, 'Amberbright Badgerbay', fetcher),
     { kind: 'stale', currentHeadSha: 'new-head' },
+  );
+  assert.deepEqual(
+    await publishGithubFinding(config, { ...finding, path: '../secret.ts' }, 'Amberbright Badgerbay', fetcher),
+    { kind: 'invalid' },
   );
   assert.equal(createCalls, 1);
 });
